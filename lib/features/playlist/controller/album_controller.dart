@@ -3,6 +3,7 @@ import 'package:path/path.dart' as path;
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/playback/models/video_audio_item.dart';
 import 'package:rein_player/features/playlist/models/playlist_item.dart';
+import 'package:rein_player/features/playlist/models/playlist_item_type.dart';
 import 'package:rein_player/features/playlist/controller/remote_playlist_controller.dart';
 import 'package:rein_player/features/playlist/controller/external_playlist_controller.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
@@ -31,6 +32,7 @@ class AlbumController extends GetxController {
   }
 
   Future<void> updateSelectedAlbumIndex(int index) async {
+    if (index < 0 || index >= albums.length) return;
     if (index == selectedAlbumIndex.value &&
         AlbumContentController.to.currentContent.isNotEmpty) {
       return;
@@ -49,10 +51,12 @@ class AlbumController extends GetxController {
       final album = albums[index];
       AlbumContentController.to.currentContent.value = [
         PlaylistItem(
-          name: path.basename(album.location),
+          name: album.name,
           location: album.location,
           isDirectory: false,
-          type: RpMediaHelper.getPlaylistItemType(album.location),
+          type: Uri.tryParse(album.location)?.hasScheme == true
+              ? PlaylistItemType.VIDEO
+              : RpMediaHelper.getPlaylistItemType(album.location),
         ),
       ];
     } else if (albums[index].type == AlbumType.localFileNavigator ||
@@ -169,7 +173,11 @@ class AlbumController extends GetxController {
 
   Future<void> addCurrentFolderToFavorites() async {
     final current = VideoAndControlController.to.currentVideo.value;
-    if (current == null || current.location.isEmpty) return;
+    if (current == null ||
+        current.location.isEmpty ||
+        Uri.tryParse(current.location)?.hasScheme == true) {
+      return;
+    }
 
     final folder = path.dirname(current.location);
     final favorite = Album(
@@ -224,25 +232,101 @@ class AlbumController extends GetxController {
   }
 
   Future<void> removeAlbumFromList(Album albumToRemove) async {
-    final albumIndex =
-        albums.indexWhere((album) => album.location == albumToRemove.location);
+    if (albumToRemove.id == RpKeysConstants.defaultAlbumKey) return;
+    final albumIndex = albums.indexWhere(
+      (album) => album.id == albumToRemove.id,
+    );
     if (albumIndex == -1) return;
 
-    final filteredAlbums = albums
-        .where((album) =>
-            album.id == RpKeysConstants.defaultAlbumKey ||
-            album.location != albumToRemove.location)
-        .toList();
-
-    if (albumIndex == selectedAlbumIndex.value || filteredAlbums.length == 1) {
-      await updateSelectedAlbumIndex(0);
-    } else {
-      await updateSelectedAlbumIndex(selectedAlbumIndex.value - 1);
+    final selectedAlbumId = selectedAlbumIndex.value >= 0 &&
+            selectedAlbumIndex.value < albums.length
+        ? albums[selectedAlbumIndex.value].id
+        : null;
+    albums.removeAt(albumIndex);
+    if (albums.isEmpty) {
+      albums.add(
+        Album(
+          name: RpText.defaultAlbumName,
+          location: '',
+          id: RpKeysConstants.defaultAlbumKey,
+          rememberPlaybackPositions: true,
+        ),
+      );
     }
-    albums(filteredAlbums);
-
-    await storage.removeData(RpKeysConstants.allAlbumsKey);
     await dumpAllAlbumsToStorage();
+
+    final retainedSelection = selectedAlbumId == albumToRemove.id
+        ? -1
+        : albums.indexWhere((album) => album.id == selectedAlbumId);
+    if (retainedSelection >= 0) {
+      if (AlbumContentController.to.currentContent.isEmpty) {
+        await updateSelectedAlbumIndex(retainedSelection);
+      } else {
+        selectedAlbumIndex.value = retainedSelection;
+      }
+      return;
+    }
+
+    final selectedIndex = albumIndex.clamp(0, albums.length - 1).toInt();
+    selectedAlbumIndex.value = -1;
+    await updateSelectedAlbumIndex(selectedIndex);
+  }
+
+  Future<void> replaceFavorites(List<Album> favorites) async {
+    final selectedAlbumId = selectedAlbumIndex.value >= 0 &&
+            selectedAlbumIndex.value < albums.length
+        ? albums[selectedAlbumIndex.value].id
+        : null;
+    final otherAlbums = albums
+        .where((album) =>
+            album.type != AlbumType.favoriteItem &&
+            album.type != AlbumType.favoriteFolder)
+        .toList();
+    albums.assignAll([
+      ...otherAlbums,
+      ...favorites.where((album) =>
+          album.type == AlbumType.favoriteItem ||
+          album.type == AlbumType.favoriteFolder),
+    ]);
+    if (albums.isEmpty) {
+      albums.add(
+        Album(
+          name: RpText.defaultAlbumName,
+          location: '',
+          id: RpKeysConstants.defaultAlbumKey,
+          rememberPlaybackPositions: true,
+        ),
+      );
+    }
+    if (!albums.any((album) => album.id == RpKeysConstants.defaultAlbumKey)) {
+      albums.insert(
+        0,
+        Album(
+          name: RpText.defaultAlbumName,
+          location: '',
+          id: RpKeysConstants.defaultAlbumKey,
+          rememberPlaybackPositions: true,
+        ),
+      );
+    }
+    await dumpAllAlbumsToStorage();
+
+    final retainedSelection =
+        albums.indexWhere((album) => album.id == selectedAlbumId);
+    if (retainedSelection >= 0) {
+      if (AlbumContentController.to.currentContent.isEmpty) {
+        await updateSelectedAlbumIndex(retainedSelection);
+      } else {
+        selectedAlbumIndex.value = retainedSelection;
+      }
+      return;
+    }
+
+    final defaultAlbumIndex = albums.indexWhere(
+      (album) => album.id == RpKeysConstants.defaultAlbumKey,
+    );
+    selectedAlbumIndex.value = -1;
+    await updateSelectedAlbumIndex(defaultAlbumIndex);
   }
 
   void updateAlbumCurrentItemToPlay(String currentMediaUrl) {

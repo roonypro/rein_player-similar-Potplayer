@@ -9,6 +9,8 @@ class LocaleKeys {
   static const close = 'common.close';
   static const cancel = 'common.cancel';
   static const confirm = 'common.confirm';
+  static const ok = 'common.ok';
+  static const save = 'common.save';
   static const delete = 'common.delete';
   static const clearAll = 'common.clearAll';
   static const copied = 'common.copied';
@@ -135,6 +137,24 @@ class LocaleKeys {
   static const menuAddCurrentFolderToFavorites =
       'menu.addCurrentFolderToFavorites';
   static const menuEditFavorites = 'menu.editFavorites';
+  static const favoriteEditorTitle = 'favorite.editorTitle';
+  static const favoriteEditorEmpty = 'favorite.editorEmpty';
+  static const favoriteTitle = 'favorite.title';
+  static const favoritePath = 'favorite.path';
+  static const favoriteAddFiles = 'favorite.addFiles';
+  static const favoriteAddFolder = 'favorite.addFolder';
+  static const favoriteAddUrl = 'favorite.addUrl';
+  static const favoriteEdit = 'favorite.edit';
+  static const favoriteMoveUp = 'favorite.moveUp';
+  static const favoriteMoveDown = 'favorite.moveDown';
+  static const favoriteAddToPlaylist = 'favorite.addToPlaylist';
+  static const favoritePlay = 'favorite.play';
+  static const favoriteRename = 'favorite.rename';
+  static const favoriteName = 'favorite.name';
+  static const favoriteNameRequired = 'favorite.nameRequired';
+  static const favoriteInvalidUrl = 'favorite.invalidUrl';
+  static const favoriteAlreadyExists = 'favorite.alreadyExists';
+  static const favoriteActionFailed = 'favorite.actionFailed';
   static const menuTools = 'menu.tools';
   static const menuBrowserWindow = 'menu.browserWindow';
   static const menuCaptureFullScreen = 'menu.captureFullScreen';
@@ -441,6 +461,9 @@ class LocaleKeys {
   static const kbdNextAbLoopSegment = 'kbd.nextAbLoopSegment';
   static const kbdExportAbLoops = 'kbd.exportAbLoops';
   static const kbdOpenFile = 'kbd.openFile';
+  static const kbdAddCurrentItemToFavorites = 'kbd.addCurrentItemToFavorites';
+  static const kbdAddCurrentFolderToFavorites =
+      'kbd.addCurrentFolderToFavorites';
   static const kbdDefaultOpenAction = 'kbd.defaultOpenAction';
   static const kbdOpenVideoDevice = 'kbd.openVideoDevice';
   static const kbdOpenAnalogTv = 'kbd.openAnalogTv';

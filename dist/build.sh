@@ -47,6 +47,9 @@ function build_deb_package() {
     done
     cp -fr "${PROJECT_DIR}/build/linux/x64/release/bundle/." "${PACKAGE_DIR}/usr/lib/reinplayer"
     ln -sf "../lib/reinplayer/rein_player" "${PACKAGE_DIR}/usr/bin/reinplayer"
+    find "${PACKAGE_DIR}" -type d -exec chmod 755 {} +
+    find "${PACKAGE_DIR}" -type f -exec chmod go-w {} +
+    chmod 755 "${PACKAGE_DIR}/usr/lib/reinplayer/rein_player"
     dpkg-deb --build --root-owner-group "${PACKAGE_DIR}" \
       "${PROJECT_DIR}/build/reinplayer_${VERSION}_linux_amd64${PACKAGE_ABI_SUFFIX}.deb"
 }

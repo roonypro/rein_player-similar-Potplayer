@@ -14,6 +14,7 @@ import 'package:rein_player/features/player_frame/controller/navigation_context_
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
 import 'package:rein_player/features/player_frame/views/navigator_dialog.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
+import 'package:rein_player/features/playlist/controller/album_controller.dart';
 import 'package:rein_player/features/playlist/controller/playlist_controller.dart';
 import 'package:rein_player/features/settings/controller/keyboard_preferences_controller.dart';
 import 'package:rein_player/features/settings/views/keyboard_bindings_modal.dart';
@@ -94,6 +95,20 @@ class KeyboardController extends GetxController {
         return;
       }
       if (!isTextInputFocused) {
+        if (isAltPressed &&
+            !isCtrlPressed &&
+            !isShiftPressed &&
+            currentKey == keyBindings['add_current_item_to_favorites']) {
+          await AlbumController.to.addCurrentItemToFavorites();
+          return;
+        }
+        if (isCtrlPressed &&
+            !isAltPressed &&
+            !isShiftPressed &&
+            currentKey == keyBindings['add_current_folder_to_favorites']) {
+          await AlbumController.to.addCurrentFolderToFavorites();
+          return;
+        }
         if (isCtrlPressed &&
             isAltPressed &&
             !isShiftPressed &&

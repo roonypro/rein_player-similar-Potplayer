@@ -104,6 +104,11 @@ class AlbumContentController extends GetxController {
     return RpFileExtensions.mediaFileExtensions.contains(extension);
   }
 
+  bool isPlayableItem(PlaylistItem item) =>
+      !item.isDirectory &&
+      (isMediaFile(item.location) ||
+          Uri.tryParse(item.location)?.hasScheme == true);
+
   void handleItemOnTap(PlaylistItem media) async {
     if (media.isDirectory &&
         RemotePlaylistController.to.currentAlbum != null &&
@@ -124,7 +129,7 @@ class AlbumContentController extends GetxController {
 
     if (media.isDirectory) {
       loadDirectory(media.location);
-    } else if (isMediaFile(media.location)) {
+    } else if (isPlayableItem(media)) {
       AlbumController.to.updateAlbumCurrentItemToPlay(media.location);
       await AlbumController.to.dumpAllAlbumsToStorage();
       await VideoAndControlController.to

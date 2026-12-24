@@ -58,7 +58,7 @@ group and the English (US)/Indonesian language restriction are implemented.
 | Keyboard shortcut configuration | `Main.pdf` p. 2; `Preferences.pdf` p. 1 | Ada | [`keyboard_preferences_controller.dart`](../lib/features/settings/controller/keyboard_preferences_controller.dart) persists remappable bindings and shortcut enablement; [`keyboard_bindings_modal.dart`](../lib/features/settings/views/keyboard_bindings_modal.dart) provides the UI. Current shortcuts are not identical to PotPlayer's. | Keep current bindings and remapping; add only individual missing actions in the feature group that owns them. | Rendah | P2 |
 | Navigate: File/Album/URL/Menu Navigator; chapters, bookmarks, seek navigation | `Main.pdf` p. 2; `Navigate.pdf` p. 1; `Playback.pdf` p. 1 | Sebagian | [`navigator_dialog.dart`](../lib/features/player_frame/views/navigator_dialog.dart) implements File, Album, URL, and Menu Navigator sections; F3 opens it from [`keyboard_shortcut_controller.dart`](../lib/features/player_frame/controller/keyboard_shortcut_controller.dart). Existing bookmarks, A-B loops, and configurable seek settings remain. Chapter browsing is not implemented. | Preserve the new navigator and existing bookmark/loop behavior; add chapter navigation only after verifying metadata support across Linux backends. | Sedang | P1 |
 | Open sources and external media | `Main.pdf` p. 2; `Open.pdf` pp. 1–16 | Sebagian | [`controls_controller.dart`](../lib/features/playback/controller/controls_controller.dart), [`linux_disc_image.dart`](../lib/utils/helpers/linux_disc_image.dart), [`remote_backend.dart`](../lib/core/remote_backend.dart), [`iptv_service.dart`](../lib/utils/helpers/iptv_service.dart), [`linux_dvb.dart`](../lib/utils/helpers/linux_dvb.dart), and [`linux_video_devices.dart`](../lib/utils/helpers/linux_video_devices.dart) implement V4L2, DVB, disc structures, direct VLC DVD/Blu-ray ISO playback and read-only UDisks mounting for other supported backends, FTP/FTPS/WebDAV/HTTP, S3-compatible and rclone remote browsing, plus IPTV M3U/Xtream/XMLTV. | Preserve device/kernel ownership and backend-specific constraints. Remaining gaps: URL Process subtitles, guaranteed MPLS title selection, GStreamer Blu-ray input, Xtream VOD/catch-up/provider EPG, and physical-device/service verification. Windows BDA/drive-letter features have no direct Linux equivalent. | Sedang–tinggi | P1 |
-| Album and favorites | `Main.pdf` p. 2; `Album or Favorite.pdf` p. 1 | Sebagian | [`album_controller.dart`](../lib/features/playlist/controller/album_controller.dart) adds current item/folder to favorites and persists albums. Menu contains add/edit actions. | Compare the PDF's favorite operations with the existing album/favorites UI and implement only missing operations. | Sedang | P2 |
+| Album and favorites | `Main.pdf` p. 2; [`Album or Favorite.pdf`](inventory/Album-or-Favorite.md) pp. 1–7 | Sebagian | [`album_controller.dart`](../lib/features/playlist/controller/album_controller.dart) persists albums and handles favorite selection/removal; [`edit_favorites_modal.dart`](../lib/features/playlist/views/edit_favorites_modal.dart) stages add file/folder/URL, delete, rename, reorder, add-to-playlist, play, OK and Cancel. [`keyboard_shortcut_controller.dart`](../lib/features/player_frame/controller/keyboard_shortcut_controller.dart) handles remappable Alt+Insert and Ctrl+Insert actions. | Preserve album storage and existing selection; native Linux file/folder pickers replace Windows picker chrome. PotPlayer's **This PC** view has no exact Linux equivalent and remains represented by the existing local album/file navigation. | Sedang | P2 |
 | Playback, repeat, speed and playlist navigation | `Main.pdf` p. 2; `Playback.pdf` p. 1; `Playlist.pdf` p. 1 | Sebagian | [`controls_controller.dart`](../lib/features/playback/controller/controls_controller.dart), [`playback_speed_controller.dart`](../lib/features/playback/controller/playback_speed_controller.dart), [`album_content_controller.dart`](../lib/features/playlist/controller/album_content_controller.dart), keyboard bindings. | Add missing repeat/loop modes or playback policies as separate menu-group work; do not replace implemented seek/speed/shuffle/bookmark/A-B actions. | Sedang | P1 |
 | Playlist sorting and controls | `Main.pdf` p. 30–81; `Playlist.pdf` p. 1 | Sebagian | Playlist and album controllers and playlist UI exist; menu exposes playlist type, load behavior, shuffle and control panel. | Implement missing sort modes and playlist operations using existing playlist state/UI. | Sedang | P2 |
 | Subtitles: loading, display and styling | `Main.pdf` p. 3–14; `Subtitles.pdf` p. 1; `Open.pdf` p. 1 | Sebagian | [`subtitle_controller.dart`](../lib/features/playback/controller/subtitle_controller.dart) loads/reloads SRT/VTT/ASS/SSA and combines multiple SRT/WebVTT files on mpv; [`subtitle_settings_modal.dart`](../lib/features/settings/views/subtitle_settings_modal.dart) and `subtitle_styling_controller.dart` provide style/position controls. | Preserve current behavior; remaining subtitle track selection, timing/encoding, translation and ASS/SSA combination need separate backend validation. | Sedang–tinggi | P1 |
@@ -80,8 +80,9 @@ group and the English (US)/Indonesian language restriction are implemented.
 
 The `.deb` build is implemented by `dist/build.sh deb`: it expects a completed
 Flutter Linux release bundle under `build/linux/x64/release/bundle`, stages it,
-and invokes `dpkg-deb --build`. CI's Linux job runs `flutter build linux
---release` before that script.
+normalizes staged directory/file permissions for Debian, and invokes
+`dpkg-deb --build`. CI's Linux job runs `flutter build linux --release` before
+that script.
 
 `dist/deb/DEBIAN/control` currently declares these apt runtime packages:
 `libgtk-3-0`, `libmpv2`, `libgstreamer1.0-0`,
@@ -181,8 +182,9 @@ packaging, and manual test steps before moving on.
    tabs are not Linux requirements.
 2. **Playback (P1):** add missing repeat/playback policies and controls; keep
    current speed, transport, playlist navigation and shuffle semantics.
-3. **Album/Favorites:** implement missing favorite management without
-   rewriting album storage.
+3. **Album/Favorites:** implemented editor management using existing album
+   storage. Verify add/edit/order/play flows, URL favorites, and the Linux
+   picker behavior before moving on.
 4. **Playlist:** implement missing sorting and playlist actions without
    rewriting playlist storage.
 5. **Subtitles:** incrementally cover missing track/timing/encoding/translation

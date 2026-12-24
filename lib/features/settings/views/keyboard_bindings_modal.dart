@@ -314,6 +314,7 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
       'add_bookmark',
       'add_ab_loop_segment',
       'open_file',
+      'add_current_folder_to_favorites',
       'open_url',
       'open_clipboard',
       'reopen_current_item',
@@ -339,6 +340,7 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
     const actionsToHoldAlt = [
       'open_remote',
       'load_subtitle',
+      'add_current_item_to_favorites',
     ];
 
     if (actionsToHoldCtrlShift.contains(action)) {

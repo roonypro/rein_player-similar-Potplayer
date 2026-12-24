@@ -345,11 +345,13 @@ List<RpMenuItem> get defaultMenuData {
         RpMenuItem(
           icon: Icons.add,
           text: LocaleKeys.menuAddCurrentItemToFavorites.tr,
+          shortcut: 'Alt+Insert',
           onTap: AlbumController.to.addCurrentItemToFavorites,
         ),
         RpMenuItem(
           icon: Icons.create_new_folder,
           text: LocaleKeys.menuAddCurrentFolderToFavorites.tr,
+          shortcut: 'Ctrl+Insert',
           onTap: AlbumController.to.addCurrentFolderToFavorites,
         ),
         RpMenuItem(

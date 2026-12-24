@@ -49,6 +49,8 @@ class KeyboardPreferencesController extends GetxController {
     'next_ab_loop_segment': LogicalKeyboardKey.bracketRight,
     'export_ab_loops': LogicalKeyboardKey.keyE, // With Ctrl+Shift
     'open_file': LogicalKeyboardKey.keyO, // With Ctrl
+    'add_current_item_to_favorites': LogicalKeyboardKey.insert, // With Alt
+    'add_current_folder_to_favorites': LogicalKeyboardKey.insert, // With Ctrl
     'open_url': LogicalKeyboardKey.keyU, // With Ctrl
     'open_folder': LogicalKeyboardKey.f2,
     'open_remote': LogicalKeyboardKey.f12, // With Alt
@@ -104,6 +106,10 @@ class KeyboardPreferencesController extends GetxController {
         'next_ab_loop_segment': LocaleKeys.kbdNextAbLoopSegment.tr,
         'export_ab_loops': LocaleKeys.kbdExportAbLoops.tr,
         'open_file': LocaleKeys.kbdOpenFile.tr,
+        'add_current_item_to_favorites':
+            LocaleKeys.kbdAddCurrentItemToFavorites.tr,
+        'add_current_folder_to_favorites':
+            LocaleKeys.kbdAddCurrentFolderToFavorites.tr,
         'open_url': LocaleKeys.kbdOpenUrl.tr,
         'open_folder': LocaleKeys.kbdOpenFolder.tr,
         'open_remote': LocaleKeys.kbdOpenRemote.tr,

@@ -38,6 +38,14 @@ void main() {
     const bindings = KeyboardPreferencesController.defaultBindings;
 
     expect(bindings['open_file'], LogicalKeyboardKey.keyO);
+    expect(
+      bindings['add_current_item_to_favorites'],
+      LogicalKeyboardKey.insert,
+    );
+    expect(
+      bindings['add_current_folder_to_favorites'],
+      LogicalKeyboardKey.insert,
+    );
     expect(bindings['open_url'], LogicalKeyboardKey.keyU);
     expect(bindings['open_folder'], LogicalKeyboardKey.f2);
     expect(bindings['open_remote'], LogicalKeyboardKey.f12);
@@ -146,6 +154,14 @@ void main() {
     expect(
       translations['en_US']![LocaleKeys.kbdBrowserWindow],
       'Browser Window',
+    );
+    expect(
+      translations['en_US']![LocaleKeys.kbdAddCurrentItemToFavorites],
+      'Add Current Item to Favorites',
+    );
+    expect(
+      translations['id']![LocaleKeys.kbdAddCurrentFolderToFavorites],
+      'Tambahkan Folder Saat Ini ke Favorit',
     );
     expect(
       translations['id']![LocaleKeys.kbdBrowserWindow],
