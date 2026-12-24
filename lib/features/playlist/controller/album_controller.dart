@@ -55,7 +55,7 @@ class AlbumController extends GetxController {
           location: album.location,
           isDirectory: false,
           type: Uri.tryParse(album.location)?.hasScheme == true
-              ? PlaylistItemType.VIDEO
+              ? PlaylistItemType.video
               : RpMediaHelper.getPlaylistItemType(album.location),
         ),
       ];
@@ -137,7 +137,9 @@ class AlbumController extends GetxController {
         .firstOrNull;
     if (defaultAlbum == null ||
         defaultAlbum.location.isEmpty ||
-        defaultAlbum.location == ".") return;
+        defaultAlbum.location == ".") {
+      return;
+    }
 
     AlbumContentController.to.clearNavigationStack();
     AlbumContentController.to.currentContent.value = [];
@@ -224,7 +226,9 @@ class AlbumController extends GetxController {
         .firstOrNull;
     if (defaultAlbum == null ||
         defaultAlbum.location.isEmpty ||
-        defaultAlbum.location == ".") return;
+        defaultAlbum.location == ".") {
+      return;
+    }
 
     AlbumContentController.to.clearNavigationStack();
     AlbumContentController.to.currentContent.value = [];

@@ -599,7 +599,7 @@ class RemoteBackend {
         location: uri.toString(),
         isDirectory: isDirectory,
         type: isDirectory
-            ? PlaylistItemType.DIRECTORY
+            ? PlaylistItemType.directory
             : RpMediaHelper.getPlaylistItemType(uri.path),
       );
 

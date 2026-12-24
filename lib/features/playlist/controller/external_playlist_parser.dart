@@ -43,11 +43,11 @@ class ExternalPlaylistParser {
       if (!isSupportedLocation) continue;
 
       final detectedType = RpMediaHelper.getPlaylistItemType(mediaPath);
-      final itemType = detectedType != PlaylistItemType.UNSUPPORTED
+      final itemType = detectedType != PlaylistItemType.unsupported
           ? detectedType
           : (RpFileExtensions.audioExtensions.contains(extension)
-              ? PlaylistItemType.AUDIO
-              : PlaylistItemType.VIDEO);
+              ? PlaylistItemType.audio
+              : PlaylistItemType.video);
       items.add(PlaylistItem(
         name: entry.title?.trim().isNotEmpty == true
             ? entry.title!.trim()

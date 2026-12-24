@@ -201,10 +201,10 @@ class _ABLoopEditorModalState extends State<ABLoopEditorModal> {
                 // Cancel button
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: Text(LocaleKeys.cancel.tr),
                   style: TextButton.styleFrom(
                     foregroundColor: Colors.white70,
                   ),
+                  child: Text(LocaleKeys.cancel.tr),
                 ),
                 const SizedBox(width: 12),
 
@@ -295,11 +295,11 @@ class _ABLoopEditorModalState extends State<ABLoopEditorModal> {
   void _saveSegment() {
     try {
       final startMs = _parseTimeToMs(_startTimeController.text);
-      
+
       // Parse duration as seconds (decimal)
       final durationSeconds = double.parse(_durationController.text);
       final durationMs = (durationSeconds * 1000).round();
-      
+
       final loopCount = int.parse(_loopCountController.text);
       final delayMs = _delayEnabled ? int.parse(_delayController.text) : 0;
       final title = _titleController.text.trim();
@@ -349,7 +349,7 @@ class _ABLoopEditorModalState extends State<ABLoopEditorModal> {
   int _parseTimeToMs(String time) {
     final parts = time.split(':');
     if (parts.length != 3) {
-      throw FormatException('Invalid time format');
+      throw const FormatException('Invalid time format');
     }
 
     final hours = int.parse(parts[0]);

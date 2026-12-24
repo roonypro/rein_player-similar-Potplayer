@@ -7,7 +7,6 @@ import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/player_frame/controller/navigation_context_controller.dart';
 import 'package:rein_player/features/playlist/controller/album_controller.dart';
-import 'package:rein_player/features/playlist/controller/playlist_controller.dart';
 import 'package:rein_player/features/playlist/models/playlist_item.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/device/rp_device_utils.dart';
@@ -230,7 +229,7 @@ class RpAlbumItems extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = AlbumContentController.to;
-    
+
     return Obx(() {
       return ListView.builder(
         controller: controller.scrollController,
@@ -241,7 +240,7 @@ class RpAlbumItems extends StatelessWidget {
 
           return Obx(() {
             final isSelected = controller.selectedIndex.value == index;
-            
+
             return ContextMenuRegion(
               contextMenu: _createItemContextMenu(media, context),
               child: GestureDetector(
@@ -251,8 +250,7 @@ class RpAlbumItems extends StatelessWidget {
                   controller.lastNavigationIndex.value = index;
                   NavigationContextController.to.switchToPlaylist();
                 },
-                onDoubleTap: () =>
-                    controller.handleItemOnTap(media),
+                onDoubleTap: () => controller.handleItemOnTap(media),
                 child: MouseRegion(
                   onEnter: (_) => isHovered.value = true,
                   onExit: (_) => isHovered.value = false,

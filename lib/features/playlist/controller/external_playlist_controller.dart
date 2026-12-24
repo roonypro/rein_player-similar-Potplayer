@@ -150,11 +150,11 @@ class ExternalPlaylistController extends GetxController {
       name: name.isEmpty ? path.basename(Uri.parse(location).path) : name,
       location: location,
       isDirectory: false,
-      type: type != PlaylistItemType.UNSUPPORTED
+      type: type != PlaylistItemType.unsupported
           ? type
           : (RpFileExtensions.audioExtensions.contains(extension)
-              ? PlaylistItemType.AUDIO
-              : PlaylistItemType.VIDEO),
+              ? PlaylistItemType.audio
+              : PlaylistItemType.video),
     );
   }
 }

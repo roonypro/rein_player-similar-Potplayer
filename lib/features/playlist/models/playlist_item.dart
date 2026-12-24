@@ -6,7 +6,7 @@ class PlaylistItem {
     required this.name,
     required this.location,
     required this.isDirectory,
-    this.type = PlaylistItemType.VIDEO,
+    this.type = PlaylistItemType.video,
     this.id = "",
     this.currentVideo = "",
     String duration = ""

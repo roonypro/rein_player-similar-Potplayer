@@ -109,9 +109,9 @@ class FullscreenOverlay extends StatelessWidget {
                             begin: Alignment.bottomCenter,
                             end: Alignment.topCenter,
                             colors: [
-                              Colors.black.withOpacity(0.9),
-                              Colors.black.withOpacity(0.6),
-                              Colors.black.withOpacity(0.3),
+                              Colors.black.withValues(alpha: 0.9),
+                              Colors.black.withValues(alpha: 0.6),
+                              Colors.black.withValues(alpha: 0.3),
                               Colors.transparent,
                             ],
                             stops: const [0.0, 0.4, 0.7, 1.0],

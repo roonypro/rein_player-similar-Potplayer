@@ -14,31 +14,31 @@ class RpMediaHelper {
   static PlaylistItemType getPlaylistItemType(String filePath) {
     final extension = path.extension(filePath).toLowerCase().trim();
     if (RpFileExtensions.videoExtensions.contains(extension)) {
-      return PlaylistItemType.VIDEO;
+      return PlaylistItemType.video;
     }
 
     if (RpFileExtensions.audioExtensions.contains(extension)) {
-      return PlaylistItemType.AUDIO;
+      return PlaylistItemType.audio;
     }
 
     if (RpFileExtensions.subtitleExtensions.contains(extension)) {
-      return PlaylistItemType.SUBTITLE;
+      return PlaylistItemType.subtitle;
     }
 
     if (FileSystemEntity.typeSync(filePath) == FileSystemEntityType.directory) {
-      return PlaylistItemType.DIRECTORY;
+      return PlaylistItemType.directory;
     }
 
-    return PlaylistItemType.UNSUPPORTED;
+    return PlaylistItemType.unsupported;
   }
 
   static bool isPlaylistItemSupported(String path) =>
-      getPlaylistItemType(path) != PlaylistItemType.UNSUPPORTED;
+      getPlaylistItemType(path) != PlaylistItemType.unsupported;
 
   static bool isPlaylistItemSupportedAndNotSubtitle(String path) {
     final type = getPlaylistItemType(path);
-    return type != PlaylistItemType.UNSUPPORTED &&
-        type != PlaylistItemType.SUBTITLE;
+    return type != PlaylistItemType.unsupported &&
+        type != PlaylistItemType.subtitle;
   }
 
   static bool isMediaFile(String filePath) {

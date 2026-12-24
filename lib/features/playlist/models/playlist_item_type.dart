@@ -1,7 +1,7 @@
 enum PlaylistItemType {
-  DIRECTORY,
-  VIDEO,
-  AUDIO,
-  SUBTITLE,
-  UNSUPPORTED
+  directory,
+  video,
+  audio,
+  subtitle,
+  unsupported
 }

@@ -341,9 +341,9 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
       location: favorite.location,
       isDirectory: isFolder,
       type: isFolder
-          ? PlaylistItemType.DIRECTORY
+          ? PlaylistItemType.directory
           : hasUriScheme
-              ? PlaylistItemType.VIDEO
+              ? PlaylistItemType.video
               : RpMediaHelper.getPlaylistItemType(favorite.location),
     );
     AlbumContentController.to.addToCurrentPlaylistContent(item);

@@ -562,7 +562,7 @@ class _ColorPickerButton extends StatelessWidget {
             // Color hex value
             Expanded(
               child: Text(
-                '#${color.value.toRadixString(16).substring(2).toUpperCase()}',
+                '#${color.toARGB32().toRadixString(16).substring(2).toUpperCase()}',
                 style: const TextStyle(
                   color: RpColors.white,
                   fontSize: 12,

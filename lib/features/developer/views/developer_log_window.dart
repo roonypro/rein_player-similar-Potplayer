@@ -20,7 +20,7 @@ class DeveloperLogWindow extends StatelessWidget {
         height: 300,
         child: Material(
           elevation: 8,
-          color: Colors.black.withOpacity(0.8),
+          color: Colors.black.withValues(alpha: 0.8),
           borderRadius: BorderRadius.circular(8),
           child: Padding(
             padding: const EdgeInsets.all(8.0),
@@ -69,4 +69,4 @@ class DeveloperLogWindow extends StatelessWidget {
       );
     });
   }
-} 
+}

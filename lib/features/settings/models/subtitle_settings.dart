@@ -60,7 +60,7 @@ class SubtitleSettings {
                   ?.toDouble() ??
               0.0,
       textColor: Color(json[RpKeysConstants.subtitleTextColorKey] as int? ??
-          RpColors.white.value.toInt()),
+          RpColors.white.toARGB32()),
       backgroundColor: Color(
           json[RpKeysConstants.subtitleBackgroundColorKey] as int? ??
               0x99000000),
@@ -81,9 +81,9 @@ class SubtitleSettings {
       RpKeysConstants.subtitleFontSizeKey: fontSize,
       RpKeysConstants.subtitleVerticalPositionKey: verticalPosition,
       RpKeysConstants.subtitleHorizontalPositionKey: horizontalPosition,
-      RpKeysConstants.subtitleTextColorKey: textColor.value,
-      RpKeysConstants.subtitleBackgroundColorKey: backgroundColor.value,
-      RpKeysConstants.subtitleOutlineColorKey: outlineColor.value,
+      RpKeysConstants.subtitleTextColorKey: textColor.toARGB32(),
+      RpKeysConstants.subtitleBackgroundColorKey: backgroundColor.toARGB32(),
+      RpKeysConstants.subtitleOutlineColorKey: outlineColor.toARGB32(),
       RpKeysConstants.subtitleOutlineWidthKey: outlineWidth,
       RpKeysConstants.subtitleTextAlignKey: textAlign.index,
     };

@@ -117,45 +117,43 @@ class _ModeSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = SeekSettingsController.to;
 
-    return Obx(() => Column(
-          children: [
-            RadioListTile<SeekMode>(
-              title: Text(
-                LocaleKeys.seekAdaptive.tr,
-                style: const TextStyle(color: RpColors.white, fontSize: 13),
+    return Obx(() => RadioGroup<SeekMode>(
+          groupValue: controller.settings.value.mode,
+          onChanged: (value) {
+            if (value != null) {
+              controller.updateSeekMode(value);
+            }
+          },
+          child: Column(
+            children: [
+              RadioListTile<SeekMode>(
+                title: Text(
+                  LocaleKeys.seekAdaptive.tr,
+                  style: const TextStyle(color: RpColors.white, fontSize: 13),
+                ),
+                subtitle: Text(
+                  LocaleKeys.seekAdaptiveDesc.tr,
+                  style:
+                      const TextStyle(color: RpColors.white_300, fontSize: 11),
+                ),
+                value: SeekMode.adaptive,
+                activeColor: RpColors.accent,
               ),
-              subtitle: Text(
-                LocaleKeys.seekAdaptiveDesc.tr,
-                style: const TextStyle(color: RpColors.white_300, fontSize: 11),
+              RadioListTile<SeekMode>(
+                title: Text(
+                  LocaleKeys.seekFixed.tr,
+                  style: const TextStyle(color: RpColors.white, fontSize: 13),
+                ),
+                subtitle: Text(
+                  LocaleKeys.seekFixedDesc.tr,
+                  style:
+                      const TextStyle(color: RpColors.white_300, fontSize: 11),
+                ),
+                value: SeekMode.fixed,
+                activeColor: RpColors.accent,
               ),
-              value: SeekMode.adaptive,
-              groupValue: controller.settings.value.mode,
-              activeColor: RpColors.accent,
-              onChanged: (value) {
-                if (value != null) {
-                  controller.updateSeekMode(value);
-                }
-              },
-            ),
-            RadioListTile<SeekMode>(
-              title: Text(
-                LocaleKeys.seekFixed.tr,
-                style: const TextStyle(color: RpColors.white, fontSize: 13),
-              ),
-              subtitle: Text(
-                LocaleKeys.seekFixedDesc.tr,
-                style: const TextStyle(color: RpColors.white_300, fontSize: 11),
-              ),
-              value: SeekMode.fixed,
-              groupValue: controller.settings.value.mode,
-              activeColor: RpColors.accent,
-              onChanged: (value) {
-                if (value != null) {
-                  controller.updateSeekMode(value);
-                }
-              },
-            ),
-          ],
+            ],
+          ),
         ));
   }
 }

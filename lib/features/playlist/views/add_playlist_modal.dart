@@ -68,12 +68,12 @@ class RpAddPlaylistModal extends StatelessWidget {
                     labelText: openRemoteNavigator
                         ? LocaleKeys.remoteConnectionName.tr
                         : LocaleKeys.playlistName.tr,
-                    labelStyle:
-                        TextStyle(color: RpColors.black_600, fontSize: 12),
-                    enabledBorder: OutlineInputBorder(
+                    labelStyle: const TextStyle(
+                        color: RpColors.black_600, fontSize: 12),
+                    enabledBorder: const OutlineInputBorder(
                       borderSide: BorderSide(color: RpColors.black_500),
                     ),
-                    focusedBorder: OutlineInputBorder(
+                    focusedBorder: const OutlineInputBorder(
                       borderSide: BorderSide(color: Colors.white),
                     ),
                   ),
@@ -91,12 +91,12 @@ class RpAddPlaylistModal extends StatelessWidget {
                         PlaylistController.to.selectedAlbumType.value = value;
                       }
                     },
-                    child: Column(
+                    child: const Column(
                       children: [
                         RadioListTile<AlbumType>(
                           value: AlbumType.internalPlaylist,
                           activeColor: RpColors.accent,
-                          title: const Text(
+                          title: Text(
                             'Internal Playlist',
                             style: TextStyle(color: RpColors.white),
                           ),
@@ -104,7 +104,7 @@ class RpAddPlaylistModal extends StatelessWidget {
                         RadioListTile<AlbumType>(
                           value: AlbumType.localFileNavigator,
                           activeColor: RpColors.accent,
-                          title: const Text(
+                          title: Text(
                             'Local File Navigator',
                             style: TextStyle(color: RpColors.white),
                           ),
@@ -112,7 +112,7 @@ class RpAddPlaylistModal extends StatelessWidget {
                         RadioListTile<AlbumType>(
                           value: AlbumType.remoteFileNavigator,
                           activeColor: RpColors.accent,
-                          title: const Text(
+                          title: Text(
                             'Remote File Navigator',
                             style: TextStyle(color: RpColors.white),
                           ),
@@ -120,7 +120,7 @@ class RpAddPlaylistModal extends StatelessWidget {
                         RadioListTile<AlbumType>(
                           value: AlbumType.externalPlaylist,
                           activeColor: RpColors.accent,
-                          title: const Text(
+                          title: Text(
                             'External Playlist (read-only)',
                             style: TextStyle(color: RpColors.white),
                           ),
@@ -231,7 +231,7 @@ class _LocalFolderFields extends StatelessWidget {
         Obx(
           () => SwitchListTile(
             value: PlaylistController.to.rememberPlaybackPositions.value,
-            activeColor: RpColors.accent,
+            activeThumbColor: RpColors.accent,
             title: const Text(
               'Remember playback positions within playlist',
               style: TextStyle(color: RpColors.white),

@@ -18,8 +18,8 @@ void main() {
       expect(items, hasLength(3));
       expect(items.first.name, 'Episode One');
       expect(items.first.location, 'file:///tmp/media/one.mp4');
-      expect(items[0].type, PlaylistItemType.VIDEO);
-      expect(items[1].type, PlaylistItemType.AUDIO);
+      expect(items[0].type, PlaylistItemType.video);
+      expect(items[1].type, PlaylistItemType.audio);
       expect(items.last.location, 'https://radio.example/live?channel=one');
     });
 
