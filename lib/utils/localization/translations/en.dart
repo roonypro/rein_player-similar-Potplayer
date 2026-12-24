@@ -160,7 +160,57 @@ class EnTranslations {
     LocaleKeys.menuCaptureFullScreen: 'Capture Full Screen',
     LocaleKeys.menuCaptureArea1: 'Capture Area 1',
     LocaleKeys.menuCaptureArea2: 'Capture Area 2',
+    LocaleKeys.menuSelectCaptureArea1: 'Set Capture 1 Area...',
+    LocaleKeys.menuSelectCaptureArea2: 'Set Capture 2 Area...',
+    LocaleKeys.menuCapturePip: 'Capture PIP Screenshot',
+    LocaleKeys.menuCapturePipArea1: 'PIP Primary Screen: Capture 1 Area',
+    LocaleKeys.menuCapturePipArea2: 'PIP Primary Screen: Capture 2 Area',
     LocaleKeys.menuScreenCaptureSettings: 'Screen Capture Settings',
+    LocaleKeys.browserWindowTitle: 'Open Browser Window',
+    LocaleKeys.browserAddress: 'Web address',
+    LocaleKeys.browserInvalidAddress: 'Enter a valid HTTP or HTTPS address.',
+    LocaleKeys.browserCancel: 'Cancel',
+    LocaleKeys.browserOpen: 'Open',
+    LocaleKeys.browserOpenFailed: 'Could not open browser address: @error',
+    LocaleKeys.captureSelectOnScreen: 'Select from screen',
+    LocaleKeys.captureUsePip: 'Use PIP composition',
+    LocaleKeys.captureSettingsSaved: 'Screen capture settings saved.',
+    LocaleKeys.captureSettingsSave: 'Save',
+    LocaleKeys.captureAreaDisableValidation:
+        'Set both width and height to 0 to disable an area.',
+    LocaleKeys.captureAreaNumberValidation: 'Enter a non-negative number',
+    LocaleKeys.captureOutputFolder:
+        'Output folder (leave blank for ~/Pictures/ReinPlayer)',
+    LocaleKeys.captureOutputFolderHint: 'Default Pictures folder',
+    LocaleKeys.captureChooseOutputFolder: 'Choose output folder',
+    LocaleKeys.captureAreaCoordinatesHelp:
+        'Areas use desktop pixel coordinates: X, Y, width, and height. Set width and height to 0 to disable that area.',
+    LocaleKeys.capturePipPrimaryScreen: 'Primary screen',
+    LocaleKeys.capturePipPrimaryAreaSelected:
+        'PIP primary area set to Capture Area @area.',
+    LocaleKeys.capturePipWindowSize: 'PIP window size',
+    LocaleKeys.capturePipHorizontalPosition: 'PIP horizontal position',
+    LocaleKeys.capturePipVerticalPosition: 'PIP vertical position',
+    LocaleKeys.captureSelectionTitle: 'Select a screen region',
+    LocaleKeys.captureSelectionInstructions:
+        'Drag over the screenshot to define the capture rectangle.',
+    LocaleKeys.captureSelectionLoadFailed:
+        'Could not load the screenshot: @error',
+    LocaleKeys.captureUseSelection: 'Use Selection',
+    LocaleKeys.captureAreaSaved:
+        'Capture area @area saved (@width × @height px).',
+    LocaleKeys.capturePipDisabled:
+        'Enable PIP composition in Screen Capture Settings first.',
+    LocaleKeys.capturePipConfigureAreas:
+        'Configure both capture areas before taking a PIP screenshot.',
+    LocaleKeys.capturePipSaved: 'PIP screenshot saved to @path',
+    LocaleKeys.capturePipFailed: 'PIP screen capture failed: @error',
+    LocaleKeys.captureAreaSelectionFailed:
+        'Could not select capture area: @error',
+    LocaleKeys.captureAreaSelectionUnsupported:
+        'Screen area selection is available on Linux only.',
+    LocaleKeys.capturePipUnsupported:
+        'PIP screen capture is available on Linux only.',
     LocaleKeys.menuOpenUrl: 'Open URL',
     LocaleKeys.menuOpenFolder: 'Open Folder',
     LocaleKeys.menuOpenClipboard: 'Open File/URL(s) from Clipboard',
@@ -450,6 +500,12 @@ class EnTranslations {
     LocaleKeys.kbdLoadSubtitle: 'Load Subtitle',
     LocaleKeys.kbdReloadSubtitle: 'Reload Subtitle',
     LocaleKeys.kbdOpenScreenCapture: 'Open Screen Capture',
+    LocaleKeys.kbdBrowserWindow: 'Browser Window',
+    LocaleKeys.kbdScreenCaptureSettings: 'Screen Capture Settings',
+    LocaleKeys.kbdSelectCaptureArea1: 'Set Capture Area 1',
+    LocaleKeys.kbdSelectCaptureArea2: 'Set Capture Area 2',
+    LocaleKeys.kbdCapturePipArea1: 'Set PIP Primary to Capture Area 1',
+    LocaleKeys.kbdCapturePipArea2: 'Set PIP Primary to Capture Area 2',
     LocaleKeys.snackSubtitleReloadUnavailable:
         'No subtitle file is available to reload.',
 

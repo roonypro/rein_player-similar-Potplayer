@@ -327,7 +327,15 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
       'toggle_ab_loop_playback',
       'export_ab_loops',
     ];
-    const actionsToHoldCtrlAlt = ['reload_subtitle', 'open_bluray'];
+    const actionsToHoldCtrlAlt = [
+      'reload_subtitle',
+      'open_bluray',
+      'open_screen_capture_settings',
+      'select_capture_area1',
+      'select_capture_area2',
+      'capture_pip_area1',
+      'capture_pip_area2',
+    ];
     const actionsToHoldAlt = [
       'open_remote',
       'load_subtitle',

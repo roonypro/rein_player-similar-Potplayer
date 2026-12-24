@@ -4,10 +4,13 @@
 
 This comparison is limited to the Linux `.deb` product. Windows-only,
 macOS, Snap, Flatpak, Arch/AUR, and portable packaging are excluded. The PDF
-set is actually in `PotPlayer/` (17 PDFs), not the user-mentioned
-`docs/potplayer/` path. [`PotPlayer/Main.pdf`](../PotPlayer/Main.pdf) contains
-81 screenshot pages; companion PDFs cover the menu families. See
-[`inventory/Main.md`](inventory/Main.md) for the main-menu inventory.
+set is in `PotPlayer/` (18 PDFs); the checked-in spelling is case-sensitive.
+[`PotPlayer/Main.pdf`](../PotPlayer/Main.pdf) contains 81 screenshot pages;
+`Tools.pdf` contains 15 screenshot pages. All supplied PDFs are screenshot-
+based and have no searchable text layer. See
+[`inventory/Main.md`](inventory/Main.md) and
+[`inventory/Tools.md`](inventory/Tools.md) for the main-menu and Tools
+inventories.
 
 Status means code-level support, not that a screenshot/menu entry exists:
 
@@ -23,8 +26,29 @@ control file and `dist/build.sh`—not README claims. The baseline source files
 required by current Linux playback, tools, and playlist integrations have
 since been restored and wired into the Flutter application. The Navigate
 group and the English (US)/Indonesian language restriction are implemented.
-The current environment provides Flutter through its configured SDK path,
-although it is not on the shell's default `PATH`.
+
+## Architecture and build flow verified from source
+
+- The UI is Flutter/Dart organized by feature under `lib/features/`; the
+  assembled menu is in
+  [`menu_items.dart`](../lib/features/settings/views/menu/menu_items.dart).
+- Keyboard handling is in
+  [`keyboard_shortcut_controller.dart`](../lib/features/player_frame/controller/keyboard_shortcut_controller.dart),
+  with remappable bindings persisted through the keyboard-preferences
+  controller and settings model.
+- Playback uses the `media_kit`/mpv player through
+  [`video_player.dart`](../lib/core/video_player.dart). Linux also has a native
+  Flutter MethodChannel backend in
+  [`rein_player_backend_plugin.cc`](../linux/rein_player_backend_plugin.cc)
+  for GStreamer and VLC, selected through the playback backend controller.
+- The Debian package's runtime dependencies are declared in
+  [`dist/deb/DEBIAN/control`](../dist/deb/DEBIAN/control). The actual package
+  staging/build steps are in [`dist/build.sh`](../dist/build.sh); Linux CI
+  runs `flutter build linux --release` before `./dist/build.sh deb`
+  ([`ci-fast.yaml`](../.github/workflows/ci-fast.yaml)).
+- Package creation removes `build/deb_package`, strips release-bundle
+  libraries, and edits the source control file's version in place. Stage 2
+  checks those paths and the current version before running it.
 
 ## Feature comparison
 
@@ -45,9 +69,11 @@ although it is not on the shell's default `PATH`.
 | Aspect ratio, frame size and window sizing | `Main.pdf` p. 2; `Aspect Ratio.pdf` p. 1; `Frame Size.pdf` p. 1; `Window Size.pdf` p. 1 | Sebagian | Window minimize/maximize/fullscreen exists. No aspect-ratio/frame-size menu implementation found in tracked Dart sources. | Add mpv-backed aspect/scale modes and window sizing separately; preserve current fullscreen/window actions. | Sedang | P2 |
 | Filters and decoder selection | `Main.pdf` p. 2; `Filters.pdf` p. 1; `Video.pdf` p. 1 | Sebagian | `VideoPlayer` has a `setProperty` wrapper, but startup forces `hwdec=no`; no filter/decoder selection UI exists. | Expose only properties supported by the selected backend; provide safe defaults and make unsupported filters explicit. Exact DirectShow/Windows filter components are **tidak bisa di Linux**. | Tinggi | P2 |
 | Skins, UI behavior and miscellaneous playback options | `Main.pdf` p. 2; `Skins.pdf` p. 1; `Misc.pdf` p. 1 | Sebagian | Flutter theme and custom menu exist, but no PotPlayer skin import/selector or broad misc-options dialog was found. | Map portable visual/player preferences to Flutter settings; do not reproduce Windows skin binaries or OS-specific hooks. | Sedang–tinggi | P3 |
-| Tools and screen capture | `Main.pdf` p. 2; `Tools.pdf` p. 1 | Sebagian | [`tools_controller.dart`](../lib/features/tools/controller/tools_controller.dart), control-panel, system-info, and screen-capture dialogs are present. Capture settings remain persisted in `Settings`; Linux portal behavior still needs runtime verification. | Test the restored Linux dialogs and capture workflow; document portal permissions and implement only confirmed gaps. | Sedang | P2 |
+| Tools: Browser window and navigator tabs | `Main.pdf` p. 2; `Tools.pdf` pp. 1–12; `Navigate.pdf` p. 1 | Sebagian | [`tools_controller.dart`](../lib/features/tools/controller/tools_controller.dart) opens HTTP(S) pages in an application-owned GTK/WebKitGTK browser window on Linux; the native window supports tabs, address entry, back/forward, and reload. F9 remains remappable. [`navigator_dialog.dart`](../lib/features/player_frame/views/navigator_dialog.dart) provides File/Album/URL/Menu navigation. The PDF's PotPlayer menu/subtitle integration, online-subtitle database, and Scenes tabs are not implemented. | Keep browser and player as separate native windows owned by Rein Player; restrict browser navigation to HTTP(S). Online subtitle and scene sources need a separately approved provider/source scope. | Sedang–tinggi | P2 |
+| Tools: screen capture and PIP options | `Main.pdf` p. 2; `Tools.pdf` pp. 1–2, 12–15 | Sebagian | [`tools_controller.dart`](../lib/features/tools/controller/tools_controller.dart) keeps portal-based full-screen/rectangular PNG capture and adds screenshot-preview region selection, persisted area coordinates, and two-region PIP PNG composition. [`screen_capture_settings_modal.dart`](../lib/features/settings/views/screen_capture_settings_modal.dart) persists area/PIP settings; Ctrl+Alt+F1/F2 select regions, Ctrl+Alt+F3/F4 choose the PIP primary region, and **Capture PIP Screenshot** creates the composition. This is a preview selection mask, not a persistent desktop overlay; a global overlay is not portable across Wayland compositors. Cursor inclusion, broadcaster split, capture H/W mode, branded smooth filters, and other Windows-specific capture controls remain out of scope. | Preserve the desktop screenshot portal. Describe the selection mask and exported PIP screenshot as Linux behavior; do not claim parity with persistent Windows capture-window overlays or Windows-only capture options. | Sedang–tinggi | P1 |
+| Control Panel | `Main.pdf` p. 2, pp. 22–29; `Tools.pdf` p. 1 | Sebagian | [`control_panel_modal.dart`](../lib/features/settings/views/control_panel_modal.dart) exposes only brightness, contrast, saturation, and hue. Main.pdf shows Audio, Video, Subtitle, and Playback tabs. F7 is not wired in the current keyboard handler. | Extend the existing panel one tab at a time using current controllers/settings; add only backend-supported controls and retain existing video sliders. | Tinggi | P1 |
 | Preferences, shortcuts and dialogs | `Main.pdf` p. 2; `Preferences.pdf` p. 1 | Sebagian | [`keyboard_preferences_controller.dart`](../lib/features/settings/controller/keyboard_preferences_controller.dart) persists configurable bindings; settings cover language, click action, seek, backend and playlist behavior. English (US) and Indonesian are the only supported app languages. The broad PotPlayer preferences dialog is not present. | Add preference pages incrementally, reusing current settings/storage; preserve existing keyboard preferences and the two-language allowlist. | Tinggi | P2 |
-| Playback/system information | `Main.pdf` p. 2; `System Info.pdf` p. 1 | Sebagian | [`playback_system_info_dialog.dart`](../lib/features/settings/views/playback_system_info_dialog.dart) is wired to the menu; it reports available Linux playback/system metadata. | Compare displayed fields with the PDF and add only available Linux-relevant diagnostics, excluding Windows-only drivers/APIs. | Sedang | P3 |
+| Playback/system information | `Main.pdf` p. 2; `System Info.pdf` (55 pages) | Sebagian | [`playback_system_info_dialog.dart`](../lib/features/settings/views/playback_system_info_dialog.dart) is wired to the menu; it reports available Linux playback/system metadata. | Compare displayed fields with the PDF and add only available Linux-relevant diagnostics, excluding Windows-only drivers/APIs. | Sedang | P3 |
 | PotPlayer-specific Windows decoders and graphics APIs | `Video.pdf`, `Filters.pdf`, `System Info.pdf` (family screenshots; verify the exact page in the relevant PDF before implementation) | Tidak bisa di Linux (exact Windows APIs) | The Linux target is Flutter desktop with mpv/GStreamer/VLC package dependencies, not DirectShow/Direct3D. | Where feasible, offer an mpv/libav equivalent; do not add a Windows-only dependency or represent it as identical functionality. | Tinggi | P3 |
 
 ## Debian package and dependencies
@@ -65,6 +91,11 @@ and invokes `dpkg-deb --build`. CI's Linux job runs `flutter build linux
 `xdg-user-dirs`, `xdg-desktop-portal`, `xdg-desktop-portal-gtk`, `curl`,
 `libsecret-tools`, `libdvdnav4`, `libbluray2`, `v4l-utils`, `dvb-tools`,
 `rclone`, and `udisks2`.
+The in-app Linux browser additionally requires the runtime package
+`libwebkit2gtk-4.1-0`. When building against WebKitGTK ABI 4.0 instead, the
+Debian package staging step substitutes `libwebkit2gtk-4.0-37` and labels the
+artifact with `_webkit4.0`; CMake selects ABI 4.1 when available and falls back
+to 4.0.
 `v4l-utils` provides `v4l2-ctl` for V4L2 device controls; `dvb-tools` provides
 `dvbv5-scan` and DVB scan tables. The Flutter package `path_provider`
 (`^2.1.5`) stores scan results in the app support directory; it is resolved
@@ -123,42 +154,98 @@ Debian/Ubuntu apt repositories.
 
 ## Current staged plan
 
-Implementation proceeds directly on `main` as requested, one menu group at a
-time. The earlier Navigate/Open work and English (US)/Indonesian allowlist are
-implemented. This continuation adds Linux input/device support and needs the
-validation listed above. Preserve existing backends and behavior.
+The approved Tools stage now includes the in-app Linux Browser window, screenshot
+preview area selection, and two-region PIP composition in addition to F9 and
+Ctrl+Alt+F5. The Browser is a separate GTK/WebKitGTK window owned by the player
+process. Capture-area selection dims the screenshot preview outside the
+selection; it does not create a persistent global overlay. The PIP result is a
+composed PNG, not live picture-in-picture playback. Other Tools menu groups
+were not changed.
 
-1. **Playback:** add missing repeat/playback policies and controls; keep current
-   speed, transport, playlist navigation and shuffle semantics.
-2. **Open — implemented for supported Linux backends:** multiple media and
-   playlist selection, URL history/options, file filters, default action,
-   recursive folders, subtitle combination, V4L2 controls, DVB scanning, and
-   disc folder/file picking. Remaining subtitle processing, exact MPLS title
-   selection, and GStreamer Blu-ray input are listed in
-   [`inventory/Open.md`](inventory/Open.md).
-3. **Album/Favorites and Playlist:** implement missing favorite management,
-   sort and playlist actions without rewriting albums or playlist storage.
-4. **Subtitles:** incrementally cover missing track/timing/encoding/translation
+Validation on Flutter 3.35.1 / Ubuntu 24.04: focused capture-composition,
+settings persistence, shortcut and localization tests passed; targeted Dart
+analysis reported no issues; the Linux release build and `.deb` packaging
+succeeded. The generated package depends on `libwebkit2gtk-4.1-0`. Its
+build-time headers are supplied by apt package `libwebkit2gtk-4.1-dev`; the
+existing native build headers are also build-only and are not `.deb`
+dependencies. Desktop interaction could not be tested in the headless
+environment.
+
+Continue one menu group at a time, preserving implemented behavior and
+validating with static analysis, focused tests, a Linux release build, `.deb`
+packaging, and manual test steps before moving on.
+
+1. **Tools (P1):** implemented for this stage. Keep the WebKitGTK browser,
+   preview-based region selection, portal capture, and PNG PIP composition.
+   Remaining Windows-specific capture options and empty online-subtitle/scene
+   tabs are not Linux requirements.
+2. **Playback (P1):** add missing repeat/playback policies and controls; keep
+   current speed, transport, playlist navigation and shuffle semantics.
+3. **Album/Favorites:** implement missing favorite management without
+   rewriting album storage.
+4. **Playlist:** implement missing sorting and playlist actions without
+   rewriting playlist storage.
+5. **Subtitles:** incrementally cover missing track/timing/encoding/translation
    actions after verifying their Linux/backend support; preserve loading and
    styling.
-5. **Audio:** add supported equalizer/output/effect controls only after
+6. **Audio:** add supported equalizer/output/effect controls only after
    confirming the selected backend and apt runtime capabilities.
-6. **Video:** expose only supported mpv-side processing controls.
-7. **Filters:** add supported filters; replace exact Windows-only filters with
+7. **Video:** expose only supported mpv-side processing controls.
+8. **Filters:** add supported filters; replace exact Windows-only filters with
    clearly labeled Linux alternatives where feasible.
-8. **Frame Size:** add supported scaling/margin controls.
-9. **Aspect Ratio:** add supported aspect-ratio modes.
-10. **Tools:** verify the restored portable browser/capture actions and add
-    missing functionality.
-11. **Skins:** map portable visual preferences to Flutter theming; exclude
+9. **Frame Size:** add supported scaling/margin controls.
+10. **Aspect Ratio:** add supported aspect-ratio modes.
+11. **Control Panel (P1):** as a separate menu group, extend the existing
+    video-adjustment dialog with only controls supported by their owning
+    feature groups; do not duplicate or rewrite those controls.
+12. **Skins:** map portable visual preferences to Flutter theming; exclude
     Windows-only skin formats.
-12. **Misc:** add portable player behavior options.
-13. **Preferences:** add preference pages without replacing current settings.
-14. **Playback/System Info:** add Linux-relevant diagnostics, excluding
+13. **Misc:** add portable player behavior options.
+14. **Preferences:** add preference pages without replacing current settings.
+15. **Playback/System Info:** add Linux-relevant diagnostics, excluding
     Windows-only driver/API fields.
 
-No new branch has been created. This Open follow-up is being developed on
-`main`; its changes are not yet committed.
+The Navigate/Open groups and English (US)/Indonesian language restriction
+already exist; preserve them and change them only to resolve a directly caused
+conflict.
+
+The approved Tools stage adds apt runtime dependency `libwebkit2gtk-4.1-0`
+(or `libwebkit2gtk-4.0-37` for an ABI 4.0 build). The corresponding `-dev`
+package is used only to build the Linux runner and is not a `.deb` runtime
+dependency. No new Dart package was added.
+
+## Manual verification — Tools implementation
+
+The current environment has no interactive desktop session, so these checks
+remain for a Debian/Ubuntu desktop:
+
+1. Install the `.deb` on Ubuntu 24.04/26.04 and confirm apt resolves
+   `libwebkit2gtk-4.1-0`; launch Rein Player and press F9. Open an HTTPS page,
+   use back/forward/reload, add a tab, close a tab, and confirm non-HTTP(S)
+   navigation is rejected. Verify the browser is internal to Rein Player and
+   not launched in the external system browser.
+2. Press Ctrl+Alt+F5, choose each **Select from screen** control, drag a
+   rectangle in the captured screenshot preview, and confirm the saved pixel
+   coordinates update. Cancel selection once and confirm existing settings
+   remain unchanged. Repeat under both X11 and Wayland portal implementations.
+3. Enable PIP and configure two non-overlapping screen regions. Use Ctrl+Alt+F3
+   and F4 to select the primary region without taking a screenshot; confirm
+   the menu indicates the selected primary. **Capture PIP Screenshot** should
+   use that selection and save the composition to the configured directory.
+   Confirm size/position sliders affect the secondary region.
+4. Confirm the existing full-screen and configured-area portal captures still
+   work, including cancellation/error handling. Verify F9 and Ctrl+Alt+F1–F5
+   can be remapped and do not trigger while editing text.
+5. Debian 12/Ubuntu 22.04 builds using WebKitGTK ABI 4.0 should declare
+   `libwebkit2gtk-4.0-37` and use the `_webkit4.0` package suffix. The CI
+   release path targets ABI 4.1.
+
+## Planned manual verification — Control Panel
+
+When the Control Panel group is approved, confirm F7 opens the panel, existing
+video sliders still persist and operate on supported backends, and each added
+tab exposes only controls that work on its selected backend. Check that the
+dedicated Audio, Video, and Subtitle menu actions continue to work unchanged.
 
 ## Manual verification — Navigate, Open, and languages
 

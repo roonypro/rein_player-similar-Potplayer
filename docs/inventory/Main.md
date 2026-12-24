@@ -19,7 +19,7 @@ without a displayed shortcut have no shortcut legible in the screenshot.
 |---|---|---|
 | Navigate | Navigation actions; see `Navigate.pdf` | F3 |
 | Open | File, URL and other source-opening actions; see `Open.pdf` | — |
-| Tools | Browser and capture actions; see `Tools.pdf` | — |
+| Tools | Browser and capture actions; see [`Tools.md`](Tools.md) | — |
 | Album/Favorites | Favorite album and folder actions; see `Album or Favorite.pdf` | — |
 | Close Playback | — | F4 |
 | Playback | Transport, seek, speed, repeat and playlist actions; see `Playback.pdf` | — |

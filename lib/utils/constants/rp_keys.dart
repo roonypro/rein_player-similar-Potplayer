@@ -65,6 +65,13 @@ class RpKeysConstants {
   static const String captureArea2WidthKey = "captureArea2WidthKey";
   static const String captureArea2HeightKey = "captureArea2HeightKey";
   static const String captureOutputDirectoryKey = "captureOutputDirectoryKey";
+  static const String capturePipEnabledKey = "capturePipEnabledKey";
+  static const String capturePipPrimaryAreaKey = "capturePipPrimaryAreaKey";
+  static const String capturePipSizePercentKey = "capturePipSizePercentKey";
+  static const String capturePipHorizontalPositionKey =
+      "capturePipHorizontalPositionKey";
+  static const String capturePipVerticalPositionKey =
+      "capturePipVerticalPositionKey";
 
   /// video processing
   static const String videoBrightnessKey = "videoBrightnessKey";

@@ -8,6 +8,7 @@
 #include <gst/video/video.h>
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <vlc/vlc.h>
+#include <webkit2/webkit2.h>
 
 #include <algorithm>
 #include <array>
@@ -73,6 +74,17 @@ struct CaptureRequest {
   int height;
 };
 
+struct BrowserTab {
+  GtkWidget* notebook;
+  GtkWidget* page;
+  GtkWidget* address_entry;
+  WebKitWebView* web_view;
+  GtkWidget* title_label;
+};
+
+GtkWidget* browser_window = nullptr;
+GtkWidget* browser_notebook = nullptr;
+
 void respond(FlMethodCall* call, FlValue* value) {
   g_autoptr(FlMethodResponse) response =
       FL_METHOD_RESPONSE(fl_method_success_response_new(value));
@@ -86,6 +98,264 @@ void respond_error(FlMethodCall* call,
       FL_METHOD_RESPONSE(fl_method_error_response_new(
           code, message.c_str(), nullptr));
   fl_method_call_respond(call, response, nullptr);
+}
+
+bool normalize_browser_uri(std::string* uri, std::string* error_message) {
+  if (uri->find("://") == std::string::npos) {
+    *uri = "https://" + *uri;
+  }
+  GError* error = nullptr;
+  GUri* parsed = g_uri_parse(uri->c_str(), G_URI_FLAGS_NONE, &error);
+  if (parsed == nullptr) {
+    *error_message = error == nullptr ? "Enter a valid web address."
+                                      : error->message;
+    g_clear_error(&error);
+    return false;
+  }
+  const gchar* scheme = g_uri_get_scheme(parsed);
+  const gchar* host = g_uri_get_host(parsed);
+  const bool valid = scheme != nullptr && host != nullptr && *host != '\0' &&
+                     (g_ascii_strcasecmp(scheme, "http") == 0 ||
+                      g_ascii_strcasecmp(scheme, "https") == 0);
+  g_uri_unref(parsed);
+  if (!valid) {
+    *error_message = "Only HTTP and HTTPS addresses are supported.";
+  }
+  return valid;
+}
+
+bool is_http_uri(const gchar* uri) {
+  if (uri == nullptr) {
+    return false;
+  }
+  GError* error = nullptr;
+  GUri* parsed = g_uri_parse(uri, G_URI_FLAGS_NONE, &error);
+  if (parsed == nullptr) {
+    g_clear_error(&error);
+    return false;
+  }
+  const gchar* scheme = g_uri_get_scheme(parsed);
+  const gchar* host = g_uri_get_host(parsed);
+  const bool valid = scheme != nullptr && host != nullptr && *host != '\0' &&
+                     (g_ascii_strcasecmp(scheme, "http") == 0 ||
+                      g_ascii_strcasecmp(scheme, "https") == 0);
+  g_uri_unref(parsed);
+  return valid;
+}
+
+void on_browser_address_activate(GtkEntry* entry, gpointer user_data) {
+  auto* tab = static_cast<BrowserTab*>(user_data);
+  std::string uri = gtk_entry_get_text(entry);
+  std::string error;
+  if (!normalize_browser_uri(&uri, &error)) {
+    gtk_widget_set_tooltip_text(GTK_WIDGET(entry), error.c_str());
+    return;
+  }
+  gtk_widget_set_tooltip_text(GTK_WIDGET(entry), nullptr);
+  webkit_web_view_load_uri(tab->web_view, uri.c_str());
+}
+
+void on_browser_load_changed(WebKitWebView* web_view,
+                             WebKitLoadEvent event,
+                             gpointer user_data) {
+  auto* tab = static_cast<BrowserTab*>(user_data);
+  if (event == WEBKIT_LOAD_COMMITTED) {
+    const gchar* uri = webkit_web_view_get_uri(web_view);
+    if (uri != nullptr) {
+      gtk_entry_set_text(GTK_ENTRY(tab->address_entry), uri);
+    }
+  }
+}
+
+void on_browser_title_changed(GObject* object,
+                              GParamSpec* property,
+                              gpointer user_data) {
+  static_cast<void>(property);
+  auto* tab = static_cast<BrowserTab*>(user_data);
+  const gchar* title =
+      webkit_web_view_get_title(WEBKIT_WEB_VIEW(object));
+  gtk_label_set_text(GTK_LABEL(tab->title_label),
+                     title == nullptr || *title == '\0' ? "New Tab" : title);
+}
+
+gboolean on_browser_decide_policy(WebKitWebView* web_view,
+                                  WebKitPolicyDecision* decision,
+                                  WebKitPolicyDecisionType decision_type,
+                                  gpointer user_data) {
+  static_cast<void>(web_view);
+  static_cast<void>(user_data);
+  if (decision_type != WEBKIT_POLICY_DECISION_TYPE_NAVIGATION_ACTION) {
+    return FALSE;
+  }
+  auto* navigation =
+      WEBKIT_NAVIGATION_POLICY_DECISION(decision);
+#if WEBKIT_CHECK_VERSION(2, 40, 0)
+  WebKitNavigationAction* action =
+      webkit_navigation_policy_decision_get_navigation_action(navigation);
+  WebKitURIRequest* request = webkit_navigation_action_get_request(action);
+#else
+  WebKitURIRequest* request =
+      webkit_navigation_policy_decision_get_request(navigation);
+#endif
+  if (is_http_uri(webkit_uri_request_get_uri(request))) {
+    return FALSE;
+  }
+  webkit_policy_decision_ignore(decision);
+  return TRUE;
+}
+
+void on_browser_go_back(GtkButton* button, gpointer user_data) {
+  static_cast<void>(button);
+  auto* tab = static_cast<BrowserTab*>(user_data);
+  if (webkit_web_view_can_go_back(tab->web_view)) {
+    webkit_web_view_go_back(tab->web_view);
+  }
+}
+
+void on_browser_go_forward(GtkButton* button, gpointer user_data) {
+  static_cast<void>(button);
+  auto* tab = static_cast<BrowserTab*>(user_data);
+  if (webkit_web_view_can_go_forward(tab->web_view)) {
+    webkit_web_view_go_forward(tab->web_view);
+  }
+}
+
+void on_browser_reload(GtkButton* button, gpointer user_data) {
+  static_cast<void>(button);
+  auto* tab = static_cast<BrowserTab*>(user_data);
+  webkit_web_view_reload(tab->web_view);
+}
+
+void on_browser_tab_close(GtkButton* button, gpointer user_data) {
+  static_cast<void>(button);
+  auto* tab = static_cast<BrowserTab*>(user_data);
+  GtkWidget* notebook = tab->notebook;
+  const gint page = gtk_notebook_page_num(
+      GTK_NOTEBOOK(notebook), tab->page);
+  if (page >= 0) {
+    gtk_notebook_remove_page(GTK_NOTEBOOK(notebook), page);
+  }
+  if (gtk_notebook_get_n_pages(GTK_NOTEBOOK(notebook)) == 0 &&
+      browser_window != nullptr) {
+    gtk_widget_destroy(browser_window);
+  }
+}
+
+void destroy_browser_tab(gpointer user_data) {
+  delete static_cast<BrowserTab*>(user_data);
+}
+
+BrowserTab* create_browser_tab(const gchar* uri) {
+  GtkWidget* page = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+  GtkWidget* toolbar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
+  GtkWidget* back = gtk_button_new_from_icon_name(
+      "go-previous", GTK_ICON_SIZE_BUTTON);
+  GtkWidget* forward = gtk_button_new_from_icon_name(
+      "go-next", GTK_ICON_SIZE_BUTTON);
+  GtkWidget* reload = gtk_button_new_from_icon_name(
+      "view-refresh", GTK_ICON_SIZE_BUTTON);
+  GtkWidget* address_entry = gtk_entry_new();
+  gtk_entry_set_placeholder_text(GTK_ENTRY(address_entry), "https://");
+  GtkWidget* web_view = webkit_web_view_new();
+  GtkWidget* scrolled = gtk_scrolled_window_new(nullptr, nullptr);
+  GtkWidget* tab_header = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
+  GtkWidget* title_label = gtk_label_new("New Tab");
+  GtkWidget* close = gtk_button_new_from_icon_name(
+      "window-close", GTK_ICON_SIZE_MENU);
+
+  auto* tab = new BrowserTab{
+      browser_notebook, page, address_entry, WEBKIT_WEB_VIEW(web_view),
+      title_label};
+  g_object_set_data_full(
+      G_OBJECT(page), "rein-player-browser-tab", tab, destroy_browser_tab);
+  g_signal_connect(back, "clicked", G_CALLBACK(on_browser_go_back), tab);
+  g_signal_connect(forward, "clicked", G_CALLBACK(on_browser_go_forward), tab);
+  g_signal_connect(reload, "clicked", G_CALLBACK(on_browser_reload), tab);
+  g_signal_connect(address_entry, "activate",
+                   G_CALLBACK(on_browser_address_activate), tab);
+  g_signal_connect(web_view, "load-changed",
+                   G_CALLBACK(on_browser_load_changed), tab);
+  g_signal_connect(web_view, "notify::title",
+                   G_CALLBACK(on_browser_title_changed), tab);
+  g_signal_connect(web_view, "decide-policy",
+                   G_CALLBACK(on_browser_decide_policy), tab);
+  g_signal_connect(close, "clicked", G_CALLBACK(on_browser_tab_close), tab);
+
+  gtk_button_set_relief(GTK_BUTTON(close), GTK_RELIEF_NONE);
+  gtk_box_pack_start(GTK_BOX(toolbar), back, FALSE, FALSE, 0);
+  gtk_box_pack_start(GTK_BOX(toolbar), forward, FALSE, FALSE, 0);
+  gtk_box_pack_start(GTK_BOX(toolbar), reload, FALSE, FALSE, 0);
+  gtk_box_pack_start(GTK_BOX(toolbar), address_entry, TRUE, TRUE, 0);
+  gtk_box_pack_start(GTK_BOX(page), toolbar, FALSE, FALSE, 0);
+  gtk_container_add(GTK_CONTAINER(scrolled), web_view);
+  gtk_box_pack_start(GTK_BOX(page), scrolled, TRUE, TRUE, 0);
+
+  gtk_widget_set_hexpand(title_label, TRUE);
+  gtk_box_pack_start(GTK_BOX(tab_header), title_label, TRUE, TRUE, 0);
+  gtk_box_pack_start(GTK_BOX(tab_header), close, FALSE, FALSE, 0);
+  const gint page_index =
+      gtk_notebook_append_page(GTK_NOTEBOOK(browser_notebook), page, tab_header);
+  gtk_notebook_set_current_page(GTK_NOTEBOOK(browser_notebook), page_index);
+  gtk_widget_show_all(page);
+  gtk_widget_show_all(tab_header);
+  if (uri != nullptr && *uri != '\0') {
+    gtk_entry_set_text(GTK_ENTRY(address_entry), uri);
+    webkit_web_view_load_uri(tab->web_view, uri);
+  } else {
+    webkit_web_view_load_uri(tab->web_view, "about:blank");
+  }
+  return tab;
+}
+
+void on_browser_new_tab(GtkButton* button, gpointer user_data) {
+  static_cast<void>(button);
+  static_cast<void>(user_data);
+  create_browser_tab(nullptr);
+}
+
+void on_browser_window_destroy(GtkWidget* window, gpointer user_data) {
+  static_cast<void>(user_data);
+  if (browser_window == window) {
+    browser_window = nullptr;
+    browser_notebook = nullptr;
+  }
+}
+
+bool open_browser_window(const gchar* requested_uri,
+                        std::string* error_message) {
+  if (requested_uri == nullptr) {
+    *error_message = "A web address is required.";
+    return false;
+  }
+  std::string uri = requested_uri;
+  if (!normalize_browser_uri(&uri, error_message)) {
+    return false;
+  }
+
+  if (browser_window == nullptr) {
+    browser_window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+    gtk_window_set_title(GTK_WINDOW(browser_window), "Rein Player Browser");
+    gtk_window_set_default_size(GTK_WINDOW(browser_window), 1100, 760);
+    gtk_window_set_position(GTK_WINDOW(browser_window), GTK_WIN_POS_CENTER);
+    g_signal_connect(browser_window, "destroy",
+                     G_CALLBACK(on_browser_window_destroy), nullptr);
+    GtkWidget* root = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
+    GtkWidget* toolbar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
+    GtkWidget* new_tab = gtk_button_new_from_icon_name(
+        "tab-new", GTK_ICON_SIZE_BUTTON);
+    browser_notebook = gtk_notebook_new();
+    gtk_notebook_set_scrollable(GTK_NOTEBOOK(browser_notebook), TRUE);
+    g_signal_connect(new_tab, "clicked", G_CALLBACK(on_browser_new_tab), nullptr);
+    gtk_box_pack_start(GTK_BOX(toolbar), new_tab, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(root), toolbar, FALSE, FALSE, 4);
+    gtk_box_pack_start(GTK_BOX(root), browser_notebook, TRUE, TRUE, 0);
+    gtk_container_add(GTK_CONTAINER(browser_window), root);
+  }
+
+  gtk_window_present(GTK_WINDOW(browser_window));
+  create_browser_tab(uri.c_str());
+  gtk_widget_show_all(browser_window);
+  return true;
 }
 
 const gchar* get_string_argument(FlValue* arguments, const gchar* key) {
@@ -939,6 +1209,16 @@ void on_method_call(FlMethodChannel* channel,
   }
   if (g_strcmp0(method, "captureScreen") == 0) {
     capture_screen(call, arguments);
+    return;
+  }
+  if (g_strcmp0(method, "openBrowserWindow") == 0) {
+    const gchar* uri = get_string_argument(arguments, "url");
+    std::string error;
+    if (!open_browser_window(uri, &error)) {
+      respond_error(call, "browser_open_failed", error);
+    } else {
+      respond(call, fl_value_new_bool(true));
+    }
     return;
   }
   if (g_strcmp0(method, "setVideoProperties") == 0) {

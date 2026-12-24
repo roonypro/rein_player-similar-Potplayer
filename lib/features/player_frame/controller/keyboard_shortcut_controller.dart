@@ -18,6 +18,7 @@ import 'package:rein_player/features/playlist/controller/playlist_controller.dar
 import 'package:rein_player/features/settings/controller/keyboard_preferences_controller.dart';
 import 'package:rein_player/features/settings/views/keyboard_bindings_modal.dart';
 import 'package:rein_player/features/settings/views/open_url_dialog.dart';
+import 'package:rein_player/features/settings/views/screen_capture_settings_modal.dart';
 import 'package:rein_player/features/settings/views/linux_media_input_dialog.dart';
 import 'package:rein_player/features/settings/views/linux_dvb_dialog.dart';
 import 'package:rein_player/features/tools/controller/tools_controller.dart';
@@ -39,21 +40,51 @@ class KeyboardController extends GetxController {
       final isAltPressed = HardwareKeyboard.instance.isAltPressed;
       final currentKey = event.logicalKey;
 
-      if (currentKey == LogicalKeyboardKey.f3) {
+      final keyPrefs = KeyboardPreferencesController.to;
+      final keyBindings = keyPrefs.keyBindings;
+
+      if (currentKey == LogicalKeyboardKey.f3 &&
+          !isCtrlPressed &&
+          !isAltPressed &&
+          !isShiftPressed) {
         if (Get.isDialogOpen != true) {
           Get.dialog(const NavigatorDialog());
         }
         return;
       }
 
-      // Get the keyboard preferences controller
-      final keyPrefs = KeyboardPreferencesController.to;
-
-      // Check each action and its assigned key
-      final keyBindings = keyPrefs.keyBindings;
-
       final isTextInputFocused =
           FocusManager.instance.primaryFocus?.context?.widget is EditableText;
+      if (!isTextInputFocused &&
+          isCtrlPressed &&
+          isAltPressed &&
+          !isShiftPressed) {
+        if (currentKey == keyBindings['select_capture_area1']) {
+          await ToolsController.to.selectCaptureArea(1);
+          return;
+        }
+        if (currentKey == keyBindings['select_capture_area2']) {
+          await ToolsController.to.selectCaptureArea(2);
+          return;
+        }
+        if (currentKey == keyBindings['capture_pip_area1']) {
+          await ToolsController.to.setCapturePipPrimaryArea(1);
+          return;
+        }
+        if (currentKey == keyBindings['capture_pip_area2']) {
+          await ToolsController.to.setCapturePipPrimaryArea(2);
+          return;
+        }
+      }
+      if (!isTextInputFocused &&
+          !isCtrlPressed &&
+          !isAltPressed &&
+          !isShiftPressed &&
+          currentKey == keyBindings['open_browser_window']) {
+        final context = Get.context;
+        if (context != null) ToolsController.to.openBrowserWindow(context);
+        return;
+      }
       if (!isTextInputFocused &&
           !isCtrlPressed &&
           !isAltPressed &&
@@ -63,6 +94,13 @@ class KeyboardController extends GetxController {
         return;
       }
       if (!isTextInputFocused) {
+        if (isCtrlPressed &&
+            isAltPressed &&
+            !isShiftPressed &&
+            currentKey == keyBindings['open_screen_capture_settings']) {
+          Get.dialog(const ScreenCaptureSettingsModal());
+          return;
+        }
         if (isCtrlPressed &&
             !isShiftPressed &&
             !isAltPressed &&

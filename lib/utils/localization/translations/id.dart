@@ -175,6 +175,12 @@ class IdTranslations {
       LocaleKeys.kbdLoadSubtitle: 'Muat Subtitle',
       LocaleKeys.kbdReloadSubtitle: 'Muat Ulang Subtitle',
       LocaleKeys.kbdOpenScreenCapture: 'Buka Tangkapan Layar',
+      LocaleKeys.kbdBrowserWindow: 'Jendela Browser',
+      LocaleKeys.kbdScreenCaptureSettings: 'Pengaturan Tangkapan Layar',
+      LocaleKeys.kbdSelectCaptureArea1: 'Atur Area Tangkapan 1',
+      LocaleKeys.kbdSelectCaptureArea2: 'Atur Area Tangkapan 2',
+      LocaleKeys.kbdCapturePipArea1: 'Atur Area Tangkapan 1 sebagai Utama PIP',
+      LocaleKeys.kbdCapturePipArea2: 'Atur Area Tangkapan 2 sebagai Utama PIP',
       LocaleKeys.snackSubtitleReloadUnavailable:
           'Tidak ada file subtitle yang dapat dimuat ulang.',
       LocaleKeys.menuAlbumFavorites: 'Album/Favorit',
@@ -184,6 +190,63 @@ class IdTranslations {
           'Tambahkan Folder Saat Ini ke Favorit',
       LocaleKeys.menuEditFavorites: 'Edit Favorit',
       LocaleKeys.menuTools: 'Alat',
+      LocaleKeys.menuBrowserWindow: 'Jendela Browser',
+      LocaleKeys.menuCaptureFullScreen: 'Tangkap Layar Penuh',
+      LocaleKeys.menuCaptureArea1: 'Tangkap Area 1',
+      LocaleKeys.menuCaptureArea2: 'Tangkap Area 2',
+      LocaleKeys.menuSelectCaptureArea1: 'Atur Area Tangkapan 1...',
+      LocaleKeys.menuSelectCaptureArea2: 'Atur Area Tangkapan 2...',
+      LocaleKeys.menuCapturePip: 'Tangkap Layar PIP',
+      LocaleKeys.menuCapturePipArea1: 'PIP Layar Utama: Area Tangkapan 1',
+      LocaleKeys.menuCapturePipArea2: 'PIP Layar Utama: Area Tangkapan 2',
+      LocaleKeys.menuScreenCaptureSettings: 'Pengaturan Tangkapan Layar',
+      LocaleKeys.browserWindowTitle: 'Buka Jendela Browser',
+      LocaleKeys.browserAddress: 'Alamat web',
+      LocaleKeys.browserInvalidAddress:
+          'Masukkan alamat HTTP atau HTTPS yang valid.',
+      LocaleKeys.browserCancel: 'Batal',
+      LocaleKeys.browserOpen: 'Buka',
+      LocaleKeys.browserOpenFailed:
+          'Tidak dapat membuka alamat browser: @error',
+      LocaleKeys.captureSelectOnScreen: 'Pilih dari layar',
+      LocaleKeys.captureUsePip: 'Gunakan komposisi PIP',
+      LocaleKeys.captureSettingsSaved: 'Pengaturan tangkapan layar disimpan.',
+      LocaleKeys.captureSettingsSave: 'Simpan',
+      LocaleKeys.captureAreaDisableValidation:
+          'Atur lebar dan tinggi ke 0 untuk menonaktifkan area.',
+      LocaleKeys.captureAreaNumberValidation: 'Masukkan angka nol atau lebih',
+      LocaleKeys.captureOutputFolder:
+          'Folder keluaran (kosongkan untuk ~/Pictures/ReinPlayer)',
+      LocaleKeys.captureOutputFolderHint: 'Folder Pictures bawaan',
+      LocaleKeys.captureChooseOutputFolder: 'Pilih folder keluaran',
+      LocaleKeys.captureAreaCoordinatesHelp:
+          'Area memakai koordinat piksel desktop: X, Y, lebar, dan tinggi. Atur lebar dan tinggi ke 0 untuk menonaktifkan area.',
+      LocaleKeys.capturePipPrimaryScreen: 'Layar utama',
+      LocaleKeys.capturePipPrimaryAreaSelected:
+          'Area utama PIP diatur ke Area Tangkapan @area.',
+      LocaleKeys.capturePipWindowSize: 'Ukuran jendela PIP',
+      LocaleKeys.capturePipHorizontalPosition: 'Posisi horizontal PIP',
+      LocaleKeys.capturePipVerticalPosition: 'Posisi vertikal PIP',
+      LocaleKeys.captureSelectionTitle: 'Pilih area layar',
+      LocaleKeys.captureSelectionInstructions:
+          'Seret pada tangkapan layar untuk menentukan area.',
+      LocaleKeys.captureSelectionLoadFailed:
+          'Tidak dapat memuat tangkapan layar: @error',
+      LocaleKeys.captureUseSelection: 'Gunakan Pilihan',
+      LocaleKeys.captureAreaSaved:
+          'Area tangkapan @area disimpan (@width × @height px).',
+      LocaleKeys.capturePipDisabled:
+          'Aktifkan komposisi PIP di Pengaturan Tangkapan Layar.',
+      LocaleKeys.capturePipConfigureAreas:
+          'Atur kedua area tangkapan sebelum mengambil gambar PIP.',
+      LocaleKeys.capturePipSaved: 'Tangkapan PIP disimpan ke @path',
+      LocaleKeys.capturePipFailed: 'Tangkapan layar PIP gagal: @error',
+      LocaleKeys.captureAreaSelectionFailed:
+          'Tidak dapat memilih area tangkapan: @error',
+      LocaleKeys.captureAreaSelectionUnsupported:
+          'Pemilihan area layar hanya tersedia di Linux.',
+      LocaleKeys.capturePipUnsupported:
+          'Tangkapan layar PIP hanya tersedia di Linux.',
       LocaleKeys.menuClosePlayback: 'Tutup Pemutaran',
       LocaleKeys.menuPlayback: 'Pemutaran',
       LocaleKeys.menuSubtitles: 'Subtitle',

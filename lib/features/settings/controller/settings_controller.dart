@@ -126,6 +126,11 @@ class SettingsController extends GetxController {
     required int area2Width,
     required int area2Height,
     required String outputDirectory,
+    required bool pipEnabled,
+    required int pipPrimaryArea,
+    required int pipSizePercent,
+    required int pipHorizontalPosition,
+    required int pipVerticalPosition,
   }) async {
     settings.captureArea1X = area1X;
     settings.captureArea1Y = area1Y;
@@ -136,6 +141,17 @@ class SettingsController extends GetxController {
     settings.captureArea2Width = area2Width;
     settings.captureArea2Height = area2Height;
     settings.captureOutputDirectory = outputDirectory;
+    settings.capturePipEnabled = pipEnabled;
+    settings.capturePipPrimaryArea = pipPrimaryArea;
+    settings.capturePipSizePercent = pipSizePercent;
+    settings.capturePipHorizontalPosition = pipHorizontalPosition;
+    settings.capturePipVerticalPosition = pipVerticalPosition;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
+  Future<void> updateCapturePipPrimaryArea(int areaNumber) async {
+    settings.capturePipPrimaryArea = areaNumber;
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
     update();
   }

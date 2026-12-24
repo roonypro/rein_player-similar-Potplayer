@@ -57,6 +57,12 @@ class KeyboardPreferencesController extends GetxController {
     'load_subtitle': LogicalKeyboardKey.keyO, // With Alt
     'reload_subtitle': LogicalKeyboardKey.keyY, // With Ctrl+Alt
     'open_screen_capture': LogicalKeyboardKey.keyS, // With Ctrl
+    'open_browser_window': LogicalKeyboardKey.f9,
+    'open_screen_capture_settings': LogicalKeyboardKey.f5, // With Ctrl+Alt
+    'select_capture_area1': LogicalKeyboardKey.f1, // With Ctrl+Alt
+    'select_capture_area2': LogicalKeyboardKey.f2, // With Ctrl+Alt
+    'capture_pip_area1': LogicalKeyboardKey.f3, // With Ctrl+Alt
+    'capture_pip_area2': LogicalKeyboardKey.f4, // With Ctrl+Alt
     'default_open_action': LogicalKeyboardKey.f12,
     'open_video_device': LogicalKeyboardKey.keyJ, // With Ctrl
     'open_analog_tv': LogicalKeyboardKey.keyW, // With Ctrl
@@ -106,6 +112,12 @@ class KeyboardPreferencesController extends GetxController {
         'load_subtitle': LocaleKeys.kbdLoadSubtitle.tr,
         'reload_subtitle': LocaleKeys.kbdReloadSubtitle.tr,
         'open_screen_capture': LocaleKeys.kbdOpenScreenCapture.tr,
+        'open_browser_window': LocaleKeys.kbdBrowserWindow.tr,
+        'open_screen_capture_settings': LocaleKeys.kbdScreenCaptureSettings.tr,
+        'select_capture_area1': LocaleKeys.kbdSelectCaptureArea1.tr,
+        'select_capture_area2': LocaleKeys.kbdSelectCaptureArea2.tr,
+        'capture_pip_area1': LocaleKeys.kbdCapturePipArea1.tr,
+        'capture_pip_area2': LocaleKeys.kbdCapturePipArea2.tr,
         'default_open_action': LocaleKeys.kbdDefaultOpenAction.tr,
         'open_video_device': LocaleKeys.kbdOpenVideoDevice.tr,
         'open_analog_tv': LocaleKeys.kbdOpenAnalogTv.tr,

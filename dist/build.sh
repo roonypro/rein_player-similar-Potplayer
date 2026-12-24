@@ -25,8 +25,21 @@ function build_deb_package() {
     rm -rf "${PACKAGE_DIR}"
     VERSION="$(extract_version)"
     validate_version "${VERSION}"
+    WEBKIT_ABI="$(sed -n 's/^REIN_WEBKIT_ABI:STRING=//p' \
+      "${PROJECT_DIR}/build/linux/x64/release/CMakeCache.txt")"
+    if [[ "${WEBKIT_ABI}" != "4.0" && "${WEBKIT_ABI}" != "4.1" ]]; then
+      echo "Error: Linux build cache does not identify a supported WebKitGTK ABI."
+      exit 1
+    fi
     sed -i "s/^Version:.*/Version: ${VERSION}/" "${CURRENT_DIR}/deb/DEBIAN/control"
     cp -fr "${CURRENT_DIR}/deb/." "${PACKAGE_DIR}"
+    if [[ "${WEBKIT_ABI}" == "4.0" ]]; then
+      sed -i 's/libwebkit2gtk-4.1-0/libwebkit2gtk-4.0-37/' \
+        "${PACKAGE_DIR}/DEBIAN/control"
+      PACKAGE_ABI_SUFFIX="_webkit4.0"
+    else
+      PACKAGE_ABI_SUFFIX=""
+    fi
     mkdir -p "${PACKAGE_DIR}/usr/bin"
     mkdir -p "${PACKAGE_DIR}/usr/lib/reinplayer"
     for library in "${PROJECT_DIR}/build/linux/x64/release/bundle/lib/"*.so; do
@@ -34,7 +47,8 @@ function build_deb_package() {
     done
     cp -fr "${PROJECT_DIR}/build/linux/x64/release/bundle/." "${PACKAGE_DIR}/usr/lib/reinplayer"
     ln -sf "../lib/reinplayer/rein_player" "${PACKAGE_DIR}/usr/bin/reinplayer"
-    dpkg-deb --build --root-owner-group "${PACKAGE_DIR}" "${PROJECT_DIR}/build/reinplayer_${VERSION}_linux_amd64.deb"
+    dpkg-deb --build --root-owner-group "${PACKAGE_DIR}" \
+      "${PROJECT_DIR}/build/reinplayer_${VERSION}_linux_amd64${PACKAGE_ABI_SUFFIX}.deb"
 }
 
 function build_snap_package() {

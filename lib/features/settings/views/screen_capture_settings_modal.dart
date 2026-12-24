@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
+import 'package:rein_player/features/tools/controller/tools_controller.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 
@@ -20,6 +21,11 @@ class _ScreenCaptureSettingsModalState
   late final List<TextEditingController> _area1Controllers;
   late final List<TextEditingController> _area2Controllers;
   late final TextEditingController _outputDirectoryController;
+  late bool _pipEnabled;
+  late int _pipPrimaryArea;
+  late int _pipSizePercent;
+  late int _pipHorizontalPosition;
+  late int _pipVerticalPosition;
 
   @override
   void initState() {
@@ -39,6 +45,13 @@ class _ScreenCaptureSettingsModalState
     ];
     _outputDirectoryController =
         TextEditingController(text: settings.captureOutputDirectory);
+    _pipEnabled = settings.capturePipEnabled;
+    _pipPrimaryArea = settings.capturePipPrimaryArea == 2 ? 2 : 1;
+    _pipSizePercent = settings.capturePipSizePercent.clamp(10, 90).toInt();
+    _pipHorizontalPosition =
+        settings.capturePipHorizontalPosition.clamp(0, 100).toInt();
+    _pipVerticalPosition =
+        settings.capturePipVerticalPosition.clamp(0, 100).toInt();
   }
 
   @override
@@ -56,7 +69,21 @@ class _ScreenCaptureSettingsModalState
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!await _persistSettings()) return;
+    RpSnackbar.success(message: LocaleKeys.captureSettingsSaved.tr);
+    if (mounted) Navigator.pop(context);
+  }
+
+  Future<void> _selectArea(int areaNumber) async {
+    if (!await _persistSettings()) return;
+    await ToolsController.to.selectCaptureArea(
+      areaNumber,
+      closeSettingsModal: true,
+    );
+  }
+
+  Future<bool> _persistSettings() async {
+    if (!_formKey.currentState!.validate()) return false;
     final area1 = _area1Controllers
         .map((controller) => int.parse(controller.text.trim()))
         .toList();
@@ -66,9 +93,9 @@ class _ScreenCaptureSettingsModalState
     if ((area1[2] == 0) != (area1[3] == 0) ||
         (area2[2] == 0) != (area2[3] == 0)) {
       RpSnackbar.error(
-        message: 'Set both width and height to 0 to disable an area.',
+        message: LocaleKeys.captureAreaDisableValidation.tr,
       );
-      return;
+      return false;
     }
 
     await SettingsController.to.updateCaptureSettings(
@@ -81,9 +108,13 @@ class _ScreenCaptureSettingsModalState
       area2Width: area2[2],
       area2Height: area2[3],
       outputDirectory: _outputDirectoryController.text.trim(),
+      pipEnabled: _pipEnabled,
+      pipPrimaryArea: _pipPrimaryArea,
+      pipSizePercent: _pipSizePercent,
+      pipHorizontalPosition: _pipHorizontalPosition,
+      pipVerticalPosition: _pipVerticalPosition,
     );
-    RpSnackbar.success(message: 'Screen capture settings saved.');
-    if (mounted) Navigator.pop(context);
+    return true;
   }
 
   @override
@@ -101,10 +132,10 @@ class _ScreenCaptureSettingsModalState
               children: [
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Screen Capture Settings',
-                        style: TextStyle(
+                        LocaleKeys.menuScreenCaptureSettings.tr,
+                        style: const TextStyle(
                           color: RpColors.white,
                           fontSize: 18,
                           fontWeight: FontWeight.w600,
@@ -122,13 +153,75 @@ class _ScreenCaptureSettingsModalState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _areaFields('Capture Area 1', _area1Controllers),
+                        _areaFields(
+                          LocaleKeys.menuCaptureArea1.tr,
+                          _area1Controllers,
+                          1,
+                        ),
                         const SizedBox(height: 14),
-                        _areaFields('Capture Area 2', _area2Controllers),
+                        _areaFields(
+                          LocaleKeys.menuCaptureArea2.tr,
+                          _area2Controllers,
+                          2,
+                        ),
+                        const SizedBox(height: 14),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            LocaleKeys.captureUsePip.tr,
+                            style: const TextStyle(color: RpColors.white),
+                          ),
+                          value: _pipEnabled,
+                          onChanged: (value) =>
+                              setState(() => _pipEnabled = value),
+                        ),
+                        if (_pipEnabled) ...[
+                          DropdownButtonFormField<int>(
+                            initialValue: _pipPrimaryArea,
+                            decoration: InputDecoration(
+                              labelText: LocaleKeys.capturePipPrimaryScreen.tr,
+                            ),
+                            items: [
+                              DropdownMenuItem(
+                                value: 1,
+                                child: Text(LocaleKeys.menuCaptureArea1.tr),
+                              ),
+                              DropdownMenuItem(
+                                value: 2,
+                                child: Text(LocaleKeys.menuCaptureArea2.tr),
+                              ),
+                            ],
+                            onChanged: (value) {
+                              if (value != null) {
+                                setState(() => _pipPrimaryArea = value);
+                              }
+                            },
+                          ),
+                          _percentageSlider(
+                            label: LocaleKeys.capturePipWindowSize.tr,
+                            value: _pipSizePercent,
+                            onChanged: (value) =>
+                                setState(() => _pipSizePercent = value),
+                            min: 10,
+                            max: 90,
+                          ),
+                          _percentageSlider(
+                            label: LocaleKeys.capturePipHorizontalPosition.tr,
+                            value: _pipHorizontalPosition,
+                            onChanged: (value) =>
+                                setState(() => _pipHorizontalPosition = value),
+                          ),
+                          _percentageSlider(
+                            label: LocaleKeys.capturePipVerticalPosition.tr,
+                            value: _pipVerticalPosition,
+                            onChanged: (value) =>
+                                setState(() => _pipVerticalPosition = value),
+                          ),
+                        ],
                         const SizedBox(height: 18),
-                        const Text(
-                          'Output folder (leave blank for ~/Pictures/ReinPlayer)',
-                          style: TextStyle(color: RpColors.white_300),
+                        Text(
+                          LocaleKeys.captureOutputFolder.tr,
+                          style: const TextStyle(color: RpColors.white_300),
                         ),
                         const SizedBox(height: 6),
                         Row(
@@ -137,13 +230,14 @@ class _ScreenCaptureSettingsModalState
                               child: TextFormField(
                                 controller: _outputDirectoryController,
                                 style: const TextStyle(color: RpColors.white),
-                                decoration: const InputDecoration(
-                                  hintText: 'Default Pictures folder',
+                                decoration: InputDecoration(
+                                  hintText:
+                                      LocaleKeys.captureOutputFolderHint.tr,
                                 ),
                               ),
                             ),
                             IconButton(
-                              tooltip: 'Choose output folder',
+                              tooltip: LocaleKeys.captureChooseOutputFolder.tr,
                               onPressed: _pickOutputDirectory,
                               icon: const Icon(
                                 Icons.folder_open,
@@ -153,11 +247,9 @@ class _ScreenCaptureSettingsModalState
                           ],
                         ),
                         const SizedBox(height: 8),
-                        const Text(
-                          'Areas use desktop pixel coordinates: X, Y, width, '
-                          'and height. Set width and height to 0 to disable '
-                          'that area.',
-                          style: TextStyle(color: RpColors.white_300),
+                        Text(
+                          LocaleKeys.captureAreaCoordinatesHelp.tr,
+                          style: const TextStyle(color: RpColors.white_300),
                         ),
                       ],
                     ),
@@ -177,7 +269,7 @@ class _ScreenCaptureSettingsModalState
                     const SizedBox(width: 8),
                     ElevatedButton(
                       onPressed: _save,
-                      child: const Text('Save'),
+                      child: Text(LocaleKeys.captureSettingsSave.tr),
                     ),
                   ],
                 ),
@@ -192,6 +284,7 @@ class _ScreenCaptureSettingsModalState
   Widget _areaFields(
     String title,
     List<TextEditingController> controllers,
+    int areaNumber,
   ) {
     const labels = ['X', 'Y', 'Width', 'Height'];
     return Column(
@@ -212,7 +305,7 @@ class _ScreenCaptureSettingsModalState
                   validator: (value) {
                     final number = int.tryParse(value?.trim() ?? '');
                     if (number == null || number < 0) {
-                      return 'Enter a non-negative number';
+                      return LocaleKeys.captureAreaNumberValidation.tr;
                     }
                     return null;
                   },
@@ -220,6 +313,45 @@ class _ScreenCaptureSettingsModalState
               ),
             );
           }),
+        ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            onPressed: () => _selectArea(areaNumber),
+            icon: const Icon(Icons.crop),
+            label: Text(LocaleKeys.captureSelectOnScreen.tr),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _percentageSlider({
+    required String label,
+    required int value,
+    required ValueChanged<int> onChanged,
+    int min = 0,
+    int max = 100,
+  }) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 3,
+          child: Text(
+            '$label: $value%',
+            style: const TextStyle(color: RpColors.white_300),
+          ),
+        ),
+        Expanded(
+          flex: 5,
+          child: Slider(
+            value: value.toDouble(),
+            min: min.toDouble(),
+            max: max.toDouble(),
+            divisions: max - min,
+            label: '$value%',
+            onChanged: (next) => onChanged(next.round()),
+          ),
         ),
       ],
     );

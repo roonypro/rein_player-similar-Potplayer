@@ -370,6 +370,7 @@ List<RpMenuItem> get defaultMenuData {
         RpMenuItem(
           icon: Icons.language,
           text: LocaleKeys.menuBrowserWindow.tr,
+          shortcut: 'F9',
           onTap: () {
             final context = Get.context;
             if (context != null) {
@@ -393,8 +394,42 @@ List<RpMenuItem> get defaultMenuData {
           onTap: ToolsController.to.captureArea2,
         ),
         RpMenuItem(
+          icon: Icons.select_all,
+          text: LocaleKeys.menuSelectCaptureArea1.tr,
+          shortcut: 'Ctrl+Alt+F1',
+          onTap: () => ToolsController.to.selectCaptureArea(1),
+        ),
+        RpMenuItem(
+          icon: Icons.select_all,
+          text: LocaleKeys.menuSelectCaptureArea2.tr,
+          shortcut: 'Ctrl+Alt+F2',
+          onTap: () => ToolsController.to.selectCaptureArea(2),
+        ),
+        RpMenuItem(
+          icon: Icons.picture_in_picture_alt,
+          text: LocaleKeys.menuCapturePip.tr,
+          onTap: ToolsController.to.capturePip,
+        ),
+        RpMenuItem(
+          icon: SettingsController.to.settings.capturePipPrimaryArea == 1
+              ? Icons.radio_button_checked
+              : Icons.radio_button_unchecked,
+          text: LocaleKeys.menuCapturePipArea1.tr,
+          shortcut: 'Ctrl+Alt+F3',
+          onTap: () => ToolsController.to.setCapturePipPrimaryArea(1),
+        ),
+        RpMenuItem(
+          icon: SettingsController.to.settings.capturePipPrimaryArea == 2
+              ? Icons.radio_button_checked
+              : Icons.radio_button_unchecked,
+          text: LocaleKeys.menuCapturePipArea2.tr,
+          shortcut: 'Ctrl+Alt+F4',
+          onTap: () => ToolsController.to.setCapturePipPrimaryArea(2),
+        ),
+        RpMenuItem(
           icon: Icons.settings,
           text: LocaleKeys.menuScreenCaptureSettings.tr,
+          shortcut: 'Ctrl+Alt+F5',
           onTap: () {
             Get.dialog(const ScreenCaptureSettingsModal());
           },

@@ -23,6 +23,11 @@ class Settings {
   int captureArea2Width;
   int captureArea2Height;
   String captureOutputDirectory;
+  bool capturePipEnabled;
+  int capturePipPrimaryArea;
+  int capturePipSizePercent;
+  int capturePipHorizontalPosition;
+  int capturePipVerticalPosition;
   AppLanguage language;
   OpenFileFilter openFileFilter;
   DefaultOpenAction defaultOpenAction;
@@ -50,6 +55,11 @@ class Settings {
     this.captureArea2Width = 0,
     this.captureArea2Height = 0,
     this.captureOutputDirectory = '',
+    this.capturePipEnabled = false,
+    this.capturePipPrimaryArea = 1,
+    this.capturePipSizePercent = 50,
+    this.capturePipHorizontalPosition = 50,
+    this.capturePipVerticalPosition = 50,
     this.language = AppLanguage.english,
     this.openFileFilter = OpenFileFilter.supported,
     this.defaultOpenAction = DefaultOpenAction.files,
@@ -112,6 +122,22 @@ class Settings {
           (json[RpKeysConstants.captureArea2HeightKey] as num?)?.toInt() ?? 0,
       captureOutputDirectory:
           json[RpKeysConstants.captureOutputDirectoryKey] as String? ?? '',
+      capturePipEnabled:
+          json[RpKeysConstants.capturePipEnabledKey] as bool? ?? false,
+      capturePipPrimaryArea:
+          (json[RpKeysConstants.capturePipPrimaryAreaKey] as num?)?.toInt() ??
+              1,
+      capturePipSizePercent:
+          (json[RpKeysConstants.capturePipSizePercentKey] as num?)?.toInt() ??
+              50,
+      capturePipHorizontalPosition:
+          (json[RpKeysConstants.capturePipHorizontalPositionKey] as num?)
+                  ?.toInt() ??
+              50,
+      capturePipVerticalPosition:
+          (json[RpKeysConstants.capturePipVerticalPositionKey] as num?)
+                  ?.toInt() ??
+              50,
       language:
           AppLanguage.fromCode(json[RpKeysConstants.languageKey] as String?),
       openFileFilter: _enumSetting(
@@ -156,6 +182,12 @@ class Settings {
       RpKeysConstants.captureArea2WidthKey: captureArea2Width,
       RpKeysConstants.captureArea2HeightKey: captureArea2Height,
       RpKeysConstants.captureOutputDirectoryKey: captureOutputDirectory,
+      RpKeysConstants.capturePipEnabledKey: capturePipEnabled,
+      RpKeysConstants.capturePipPrimaryAreaKey: capturePipPrimaryArea,
+      RpKeysConstants.capturePipSizePercentKey: capturePipSizePercent,
+      RpKeysConstants.capturePipHorizontalPositionKey:
+          capturePipHorizontalPosition,
+      RpKeysConstants.capturePipVerticalPositionKey: capturePipVerticalPosition,
       RpKeysConstants.languageKey: language.code,
       RpKeysConstants.openFileFilterKey: openFileFilter.name,
       RpKeysConstants.defaultOpenActionKey: defaultOpenAction.name,
