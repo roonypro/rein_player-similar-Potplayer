@@ -9,6 +9,11 @@ class Settings {
   DoubleClickAction doubleClickAction;
   PlaylistLoadBehavior playlistLoadBehavior;
   PlaylistEndBehavior playlistEndBehavior;
+  PlaybackRepeatMode playbackRepeatMode;
+  bool shufflePlayback;
+  int skipIntroSeconds;
+  int skipOutroSeconds;
+  bool hideMouseCursorDuringPlayback;
   PlaybackBackendKind playbackBackend;
   double videoBrightness;
   double videoContrast;
@@ -41,6 +46,11 @@ class Settings {
     this.doubleClickAction = DoubleClickAction.toggleWindowSize,
     this.playlistLoadBehavior = PlaylistLoadBehavior.clearAndReplace,
     this.playlistEndBehavior = PlaylistEndBehavior.showHomeScreen,
+    this.playbackRepeatMode = PlaybackRepeatMode.off,
+    this.shufflePlayback = false,
+    this.skipIntroSeconds = 0,
+    this.skipOutroSeconds = 0,
+    this.hideMouseCursorDuringPlayback = false,
     this.playbackBackend = PlaybackBackendKind.mpv,
     this.videoBrightness = 0,
     this.videoContrast = 0,
@@ -85,6 +95,12 @@ class Settings {
         .byName(json[RpKeysConstants.playlistEndBehaviorKey] ??
             PlaylistEndBehavior.showHomeScreen.name);
 
+    final playbackRepeatMode = _enumSetting(
+      PlaybackRepeatMode.values,
+      json[RpKeysConstants.playbackRepeatModeKey],
+      PlaybackRepeatMode.off,
+    );
+
     PlaybackBackendKind savedPlaybackBackend = PlaybackBackendKind.values
         .byName(json[RpKeysConstants.playbackBackendKey] ??
             PlaybackBackendKind.mpv.name);
@@ -96,6 +112,18 @@ class Settings {
       doubleClickAction: savedDoubleClickAction,
       playlistLoadBehavior: savedPlaylistLoadBehavior,
       playlistEndBehavior: savedPlaylistEndBehavior,
+      playbackRepeatMode: playbackRepeatMode,
+      shufflePlayback:
+          json[RpKeysConstants.shufflePlaybackKey] as bool? ?? false,
+      skipIntroSeconds: _nonNegativeSeconds(
+        json[RpKeysConstants.skipIntroSecondsKey],
+      ),
+      skipOutroSeconds: _nonNegativeSeconds(
+        json[RpKeysConstants.skipOutroSecondsKey],
+      ),
+      hideMouseCursorDuringPlayback:
+          json[RpKeysConstants.hideMouseCursorDuringPlaybackKey] as bool? ??
+              false,
       playbackBackend: savedPlaybackBackend,
       videoBrightness:
           (json[RpKeysConstants.videoBrightnessKey] as num?)?.toDouble() ?? 0,
@@ -168,6 +196,12 @@ class Settings {
       RpKeysConstants.doubleClickActionKey: doubleClickAction.name,
       RpKeysConstants.playlistLoadBehaviorKey: playlistLoadBehavior.name,
       RpKeysConstants.playlistEndBehaviorKey: playlistEndBehavior.name,
+      RpKeysConstants.playbackRepeatModeKey: playbackRepeatMode.name,
+      RpKeysConstants.shufflePlaybackKey: shufflePlayback,
+      RpKeysConstants.skipIntroSecondsKey: skipIntroSeconds,
+      RpKeysConstants.skipOutroSecondsKey: skipOutroSeconds,
+      RpKeysConstants.hideMouseCursorDuringPlaybackKey:
+          hideMouseCursorDuringPlayback,
       RpKeysConstants.playbackBackendKey: playbackBackend.name,
       RpKeysConstants.videoBrightnessKey: videoBrightness,
       RpKeysConstants.videoContrastKey: videoContrast,
@@ -207,4 +241,9 @@ T _enumSetting<T extends Enum>(List<T> values, dynamic value, T fallback) {
     if (item.name == value) return item;
   }
   return fallback;
+}
+
+int _nonNegativeSeconds(dynamic value) {
+  if (value is! num || !value.isFinite) return 0;
+  return value.toInt().clamp(0, 3600).toInt();
 }

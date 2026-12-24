@@ -34,6 +34,10 @@ class RpVideoScreen extends StatelessWidget {
       return ContextMenuRegion(
         contextMenu: createContextMenu(),
         child: MouseRegion(
+          cursor: SettingsController.to.hideMouseCursorDuringPlayback.value &&
+                  videoController.isVideoPlaying.value
+              ? SystemMouseCursors.none
+              : MouseCursor.defer,
           onHover: (_) => MainMenuController.to.hideMenu,
           child: ScrollDetector(
             onPointerScroll: VolumeController.to.onScrollUpdateVolume,

@@ -59,7 +59,12 @@ group and the English (US)/Indonesian language restriction are implemented.
 | Navigate: File/Album/URL/Menu Navigator; chapters, bookmarks, seek navigation | `Main.pdf` p. 2; `Navigate.pdf` p. 1; `Playback.pdf` p. 1 | Sebagian | [`navigator_dialog.dart`](../lib/features/player_frame/views/navigator_dialog.dart) implements File, Album, URL, and Menu Navigator sections; F3 opens it from [`keyboard_shortcut_controller.dart`](../lib/features/player_frame/controller/keyboard_shortcut_controller.dart). Existing bookmarks, A-B loops, and configurable seek settings remain. Chapter browsing is not implemented. | Preserve the new navigator and existing bookmark/loop behavior; add chapter navigation only after verifying metadata support across Linux backends. | Sedang | P1 |
 | Open sources and external media | `Main.pdf` p. 2; `Open.pdf` pp. 1–16 | Sebagian | [`controls_controller.dart`](../lib/features/playback/controller/controls_controller.dart), [`linux_disc_image.dart`](../lib/utils/helpers/linux_disc_image.dart), [`remote_backend.dart`](../lib/core/remote_backend.dart), [`iptv_service.dart`](../lib/utils/helpers/iptv_service.dart), [`linux_dvb.dart`](../lib/utils/helpers/linux_dvb.dart), and [`linux_video_devices.dart`](../lib/utils/helpers/linux_video_devices.dart) implement V4L2, DVB, disc structures, direct VLC DVD/Blu-ray ISO playback and read-only UDisks mounting for other supported backends, FTP/FTPS/WebDAV/HTTP, S3-compatible and rclone remote browsing, plus IPTV M3U/Xtream/XMLTV. | Preserve device/kernel ownership and backend-specific constraints. Remaining gaps: URL Process subtitles, guaranteed MPLS title selection, GStreamer Blu-ray input, Xtream VOD/catch-up/provider EPG, and physical-device/service verification. Windows BDA/drive-letter features have no direct Linux equivalent. | Sedang–tinggi | P1 |
 | Album and favorites | `Main.pdf` p. 2; [`Album or Favorite.pdf`](inventory/Album-or-Favorite.md) pp. 1–7 | Sebagian | [`album_controller.dart`](../lib/features/playlist/controller/album_controller.dart) persists albums and handles favorite selection/removal; [`edit_favorites_modal.dart`](../lib/features/playlist/views/edit_favorites_modal.dart) stages add file/folder/URL, delete, rename, reorder, add-to-playlist, play, OK and Cancel. [`keyboard_shortcut_controller.dart`](../lib/features/player_frame/controller/keyboard_shortcut_controller.dart) handles remappable Alt+Insert and Ctrl+Insert actions. | Preserve album storage and existing selection; native Linux file/folder pickers replace Windows picker chrome. PotPlayer's **This PC** view has no exact Linux equivalent and remains represented by the existing local album/file navigation. | Sedang | P2 |
-| Playback, repeat, speed and playlist navigation | `Main.pdf` p. 2; `Playback.pdf` p. 1; `Playlist.pdf` p. 1 | Sebagian | [`controls_controller.dart`](../lib/features/playback/controller/controls_controller.dart), [`playback_speed_controller.dart`](../lib/features/playback/controller/playback_speed_controller.dart), [`album_content_controller.dart`](../lib/features/playlist/controller/album_content_controller.dart), keyboard bindings. | Add missing repeat/loop modes or playback policies as separate menu-group work; do not replace implemented seek/speed/shuffle/bookmark/A-B actions. | Sedang | P1 |
+| Playback transport, speed, and seeking | `Playback.pdf` pp. 1, 7–11 | Sebagian | [`controls_controller.dart`](../lib/features/playback/controller/controls_controller.dart) and keyboard bindings provide play/pause, seek and previous/next. [`playback_speed_controller.dart`](../lib/features/playback/controller/playback_speed_controller.dart) steps through 0.25x–2.0x via backend rate APIs. Seek intervals are configurable; frame/keyframe, subtitle and scene jumps are not implemented as a unified PotPlayer set. | Keep current transport/speed/seek behavior. Add only confirmed Linux-backend navigation and speed options; do not claim Windows audio time-stretch modes where the backend has no equivalent. | Sedang | P1 |
+| Playback repeat and shuffle modes | `Playback.pdf` pp. 1, 60–62, 66–73 | Sebagian | [`video_and_controls_controller.dart`](../lib/features/playback/controller/video_and_controls_controller.dart) applies repeat-current/repeat-playlist and opt-in random-next at completion; [`playback_repeat_policy.dart`](../lib/features/playback/controller/playback_repeat_policy.dart) and [`playback_shuffle_queue.dart`](../lib/features/playback/controller/playback_shuffle_queue.dart) implement the index policies. The existing playlist shuffle action remains separate and unchanged. | Preserve existing end behavior when repeat is disabled; extend only where backend-neutral item-completion behavior is reliable. PotPlayer-specific repeat variants beyond these modes remain unsupported. | Sedang | P1 |
+| Intro/outro and chapter skipping | `Playback.pdf` pp. 12–15 | Sebagian | [`video_and_controls_controller.dart`](../lib/features/playback/controller/video_and_controls_controller.dart) applies configured time-based intro seeking unless a saved position is restored, and advances at the configured outro threshold. [`playback_skip_policy.dart`](../lib/features/playback/controller/playback_skip_policy.dart) contains the outro threshold policy. Chapter/title matching is not implemented. | Keep time-based skips backend-neutral and bounded to 0–3600 seconds; defer chapter/title matching until metadata availability is confirmed on each backend. | Sedang–tinggi | P2 |
+| Seamless playback and preload | `Playback.pdf` pp. 63–65 | Belum | Playback opens a single item at a time through mpv or the native GStreamer/VLC controller; no multi-file preload/combine pipeline was found. | Prototype only after per-backend capability and resource testing. Keep unsupported modes unavailable and do not promise gapless playback across mixed streams. | Tinggi | P3 |
+| Playback settings and Windows-only actions | `Playback.pdf` pp. 1, 66–73 | Sebagian | [`playback_settings_modal.dart`](../lib/features/settings/views/playback_settings_modal.dart) and [`settings.dart`](../lib/features/settings/models/settings.dart) expose persisted repeat, shuffle, intro/outro seconds, and hide-cursor preferences. Cursor hiding uses Flutter's Linux mouse cursor API while playing. Screen-saver inhibition, Windows Recycle Bin, Registry/INI and process-priority actions are not implemented. | Preserve Linux-native settings and defaults; do not claim screen-saver inhibition or Windows-only actions. | Sedang–tinggi | P2 |
+| Bookmark/A-B and Playlist/Album content in Playback PDF | `Playback.pdf` pp. 2–6, 16–59 | Sebagian | Existing bookmarks and A-B loop segments are implemented; pages 16–56 overlap Album/Playlist inventories. See [`Playback.md`](inventory/Playback.md), [`Album or Favorite.md`](inventory/Album-or-Favorite.md), and the Playlist gap row below. | Do not duplicate these implementations. Verify only additional bookmark/A-B timing settings in their owning feature group; handle Playlist/Album actions in their separately approved stages. | Sedang | P2 |
 | Playlist sorting and controls | `Main.pdf` p. 30–81; `Playlist.pdf` p. 1 | Sebagian | Playlist and album controllers and playlist UI exist; menu exposes playlist type, load behavior, shuffle and control panel. | Implement missing sort modes and playlist operations using existing playlist state/UI. | Sedang | P2 |
 | Subtitles: loading, display and styling | `Main.pdf` p. 3–14; `Subtitles.pdf` p. 1; `Open.pdf` p. 1 | Sebagian | [`subtitle_controller.dart`](../lib/features/playback/controller/subtitle_controller.dart) loads/reloads SRT/VTT/ASS/SSA and combines multiple SRT/WebVTT files on mpv; [`subtitle_settings_modal.dart`](../lib/features/settings/views/subtitle_settings_modal.dart) and `subtitle_styling_controller.dart` provide style/position controls. | Preserve current behavior; remaining subtitle track selection, timing/encoding, translation and ASS/SSA combination need separate backend validation. | Sedang–tinggi | P1 |
 | Audio tracks and external audio | `Main.pdf` p. 2, 22–29; `Audio.pdf` p. 1 | Sebagian | [`audio_track_controller.dart`](../lib/features/playback/controller/audio_track_controller.dart) selects tracks and loads external audio on mpv; `media_kit` is already a dependency. | Add the missing supported audio controls through existing backend APIs; gate backend-specific capabilities clearly. | Sedang | P2 |
@@ -180,8 +185,15 @@ packaging, and manual test steps before moving on.
    preview-based region selection, portal capture, and PNG PIP composition.
    Remaining Windows-specific capture options and empty online-subtitle/scene
    tabs are not Linux requirements.
-2. **Playback (P1):** add missing repeat/playback policies and controls; keep
-   current speed, transport, playlist navigation and shuffle semantics.
+2. **Playback (P1, implemented for this stage):** repeat-current/repeat-playlist,
+   opt-in random-next playback, bounded time-based intro/outro skipping, and
+   portable playback preferences are implemented. Preserve current transport,
+   position restoration, playlist-end options, shuffle action, bookmarks and
+   A-B loops. Seamless preload remains unimplemented because reliable behavior
+   across the supported backends is not established; screen-saver inhibition
+   and Windows-only Registry/INI, Recycle Bin, and process-priority actions are
+   excluded. Playlist/Album pages and operations in Playback.pdf remain in
+   those separate groups.
 3. **Album/Favorites:** implemented editor management using existing album
    storage. Verify add/edit/order/play flows, URL favorites, and the Linux
    picker behavior before moving on.
@@ -308,6 +320,29 @@ dedicated Audio, Video, and Subtitle menu actions continue to work unchanged.
     persisted media locations. Provider services/codecs vary, so use test
     accounts only.
 
+## Manual verification — Playback
+
+1. Open **Playback > Repeat Mode** and select Off, Repeat Playlist, then Repeat
+   Current Item. Verify the current item repeats only in the last mode and the
+   playlist wraps only in Repeat Playlist. With Off, confirm the existing
+   playlist-end behavior remains unchanged.
+2. Toggle **Playback > Shuffle Playback** and finish a playlist with at least
+   four distinct items. Confirm each item is selected once before the shuffled
+   cycle ends; enable Repeat Playlist and confirm another cycle starts without
+   immediately repeating the item that just ended. The existing **Shuffle
+   Playlist** action should still reorder playlist contents separately.
+3. In **Playback Settings**, set Skip Intro to a small interval and open an
+   item with no saved position; confirm it seeks past the intro. Reopen an item
+   with a saved playback position and confirm the saved position takes
+   precedence. Set Skip Outro and confirm playback advances at the configured
+   threshold; set both skip values to 0 to disable them.
+4. Enable **Hide mouse cursor during playback** and confirm the cursor hides
+   only while media is playing, returning when paused. Disable it and confirm
+   normal cursor behavior.
+5. Repeat the repeat, skip, and cursor checks with each available backend
+   (mpv, GStreamer, and VLC). Backend availability and supported media vary by
+   host; seamless playback and screen-saver inhibition are not implemented.
+
 ### Package validation
 
 Build locally with `flutter build linux --release` and `./dist/build.sh deb`;
@@ -315,6 +350,9 @@ package installation automatically pulls in declared apt dependencies,
 including `v4l-utils` and `dvb-tools` for V4L2 controls and DVB scanning, plus
 `rclone` for S3-compatible and rclone-backed remote storage, and `udisks2`
 for mounting ISO images through UDisks.
+The Linux build host also needs the apt package `libmpv-dev` so CMake can find
+the mpv headers and `mpv.pc`; the generated application continues to declare
+the runtime package `libmpv2`, and `libmpv-dev` is not added to the `.deb`.
 Existing apt dependencies include `curl`, `libsecret-tools`, `libdvdnav4`, and
 `libbluray2`; apt installs the matching `libdvdread` ABI transitively. Flutter
 packages `xml` and `path_provider` are resolved by `flutter pub get` and have

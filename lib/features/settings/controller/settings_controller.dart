@@ -11,6 +11,7 @@ class SettingsController extends GetxController {
   static SettingsController get to => Get.find();
 
   final storage = RpLocalStorage();
+  final hideMouseCursorDuringPlayback = false.obs;
 
   late Settings settings;
 
@@ -21,6 +22,8 @@ class SettingsController extends GetxController {
     final storedSettings = storage.readData(RpKeysConstants.settingsKey);
     dynamic settingsJson = storedSettings ?? (Settings()).defaultSettings();
     settings = Settings.fromJson(settingsJson);
+    hideMouseCursorDuringPlayback.value =
+        settings.hideMouseCursorDuringPlayback;
 
     // Use the stored language when available, otherwise resolve the
     // closest supported device language for the initial launch.
@@ -54,6 +57,38 @@ class SettingsController extends GetxController {
     settings.playlistEndBehavior = behavior;
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
     update();
+  }
+
+  Future<void> updatePlaybackRepeatMode(PlaybackRepeatMode mode) async {
+    settings.playbackRepeatMode = mode;
+    await _saveSettings();
+  }
+
+  Future<void> updateShufflePlayback(bool enabled) async {
+    settings.shufflePlayback = enabled;
+    await _saveSettings();
+  }
+
+  Future<void> updatePlaybackPreferences({
+    required PlaybackRepeatMode repeatMode,
+    required bool shufflePlayback,
+    required int skipIntroSeconds,
+    required int skipOutroSeconds,
+    required bool hideMouseCursorDuringPlayback,
+  }) async {
+    if (skipIntroSeconds < 0 || skipIntroSeconds > 3600) {
+      throw RangeError.range(skipIntroSeconds, 0, 3600, 'skipIntroSeconds');
+    }
+    if (skipOutroSeconds < 0 || skipOutroSeconds > 3600) {
+      throw RangeError.range(skipOutroSeconds, 0, 3600, 'skipOutroSeconds');
+    }
+    settings.playbackRepeatMode = repeatMode;
+    settings.shufflePlayback = shufflePlayback;
+    settings.skipIntroSeconds = skipIntroSeconds;
+    settings.skipOutroSeconds = skipOutroSeconds;
+    settings.hideMouseCursorDuringPlayback = hideMouseCursorDuringPlayback;
+    this.hideMouseCursorDuringPlayback.value = hideMouseCursorDuringPlayback;
+    await _saveSettings();
   }
 
   Future<void> updatePlaybackBackend(PlaybackBackendKind backend) async {

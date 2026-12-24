@@ -8,6 +8,9 @@ import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/developer/controller/developer_log_controller.dart';
 import 'package:rein_player/features/playback/controller/ab_loop_controller.dart';
 import 'package:rein_player/features/playback/controller/bookmark_controller.dart';
+import 'package:rein_player/features/playback/controller/playback_repeat_policy.dart';
+import 'package:rein_player/features/playback/controller/playback_shuffle_queue.dart';
+import 'package:rein_player/features/playback/controller/playback_skip_policy.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
 import 'package:rein_player/features/playback/controller/volume_controller.dart';
@@ -22,6 +25,7 @@ import 'package:rein_player/features/settings/controller/settings_controller.dar
 import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
 import 'package:rein_player/utils/device/rp_device_utils.dart';
+import 'package:rein_player/utils/extensions/media_extensions.dart';
 import 'package:rein_player/utils/helpers/media_helper.dart';
 import 'package:rein_player/utils/local_storage/rp_local_storage.dart';
 
@@ -48,6 +52,7 @@ class VideoAndControlController extends GetxController {
   RxDouble reloadPlayerView = 0.0.obs;
 
   Timer? _positionSaveTimer;
+  final PlaybackShuffleQueue _shuffleQueue = PlaybackShuffleQueue();
 
   @override
   void dispose() async {
@@ -123,10 +128,10 @@ class VideoAndControlController extends GetxController {
 
   /// load media file from url
   Future<void> loadVideoFromUrl(VideoOrAudioItem media,
-      {bool play = true}) async {
+      {bool play = true, bool saveCurrentPosition = true}) async {
     await ControlsController.to.releaseDiscImageForPlayback(media.location);
     // Save position of previous video before switching
-    await _saveCurrentPosition();
+    if (saveCurrentPosition) await _saveCurrentPosition();
 
     // if (currentVideo.value?.location == media.location) return;
     currentVideoUrl.value = media.location;
@@ -185,6 +190,26 @@ class VideoAndControlController extends GetxController {
       } else {
         await NativePlaybackBackendController.to.seek(savedPosition.toDouble());
       }
+    } else {
+      final introSeconds = SettingsController.to.settings.skipIntroSeconds;
+      if (introSeconds > 0) {
+        final duration = ControlsController.to.videoDuration.value;
+        final requestedPosition = Duration(seconds: introSeconds);
+        final maximumPosition = duration == null
+            ? requestedPosition
+            : duration - const Duration(seconds: 1);
+        final introPosition = requestedPosition <= maximumPosition
+            ? requestedPosition
+            : maximumPosition;
+        if (introPosition > Duration.zero) {
+          if (playbackBackend == PlaybackBackendKind.mpv) {
+            await videoPlayerController.player.seek(introPosition);
+          } else {
+            await NativePlaybackBackendController.to
+                .seek(introPosition.inMilliseconds / 1000);
+          }
+        }
+      }
     }
 
     if (!SubtitleController.to.isSubtitleEnabled.value) {
@@ -222,6 +247,7 @@ class VideoAndControlController extends GetxController {
       nativeController.position.listen((position) {
         ControlsController.to.videoPosition.value = position;
         ControlsController.to.updateProgressFromPosition();
+        if (position != null) _handleOutroSkip(position);
       });
       nativeController.completed.listen((completed) async {
         if (completed) {
@@ -245,6 +271,7 @@ class VideoAndControlController extends GetxController {
     player.stream.position.listen((position) {
       ControlsController.to.videoPosition.value = position;
       ControlsController.to.updateProgressFromPosition();
+      _handleOutroSkip(position);
     });
 
     /// current video completion status
@@ -267,24 +294,63 @@ class VideoAndControlController extends GetxController {
       await storage.saveData(RpKeysConstants.videoPositionsKey, positions);
     }
 
-    final currentVideoIndex =
-        AlbumContentController.to.getIndexOfCurrentItemInPlaylist();
-    final hasNextItem = currentVideoIndex != -1 &&
-        currentVideoIndex + 1 < AlbumContentController.to.currentContent.length;
-
-    if (hasNextItem) {
-      await AlbumContentController.to.goNextItemInPlaylist();
+    final settings = SettingsController.to.settings;
+    final repeatMode = settings.playbackRepeatMode;
+    if (repeatMode == PlaybackRepeatMode.currentItem && video != null) {
+      await loadVideoFromUrl(video, saveCurrentPosition: false);
     } else {
-      final behavior = SettingsController.to.settings.playlistEndBehavior;
-      if (behavior == PlaylistEndBehavior.showHomeScreen) {
-        currentVideoUrl.value = '';
-        currentVideo.value = null;
-      } else if (behavior == PlaylistEndBehavior.shutdown) {
-        WindowActionsController.to.closeWindow();
+      final playlist = AlbumContentController.to;
+      final currentVideoIndex = playlist.getIndexOfCurrentItemInPlaylist();
+      final nextIndex = settings.shufflePlayback
+          ? _shuffleQueue.nextIndex(
+              itemLocations:
+                  playlist.currentContent.map((item) => item.location).toList(),
+              currentIndex: currentVideoIndex,
+              repeatPlaylist: repeatMode == PlaybackRepeatMode.playlist,
+            )
+          : nextPlaybackIndex(
+              repeatMode: repeatMode,
+              currentIndex: currentVideoIndex,
+              itemCount: playlist.currentContent.length,
+            );
+
+      if (nextIndex != null) {
+        final nextItem = playlist.currentContent[nextIndex];
+        await loadVideoFromUrl(
+          nextItem.toVideoOrAudioItem(),
+          saveCurrentPosition: false,
+        );
+        AlbumController.to.updateAlbumCurrentItemToPlay(nextItem.location);
+        await AlbumController.to.dumpAllAlbumsToStorage();
+      } else {
+        final behavior = settings.playlistEndBehavior;
+        if (behavior == PlaylistEndBehavior.showHomeScreen) {
+          currentVideoUrl.value = '';
+          currentVideo.value = null;
+        } else if (behavior == PlaylistEndBehavior.shutdown) {
+          WindowActionsController.to.closeWindow();
+        }
       }
     }
 
     isVideoCompleted.value = false;
+  }
+
+  void _handleOutroSkip(Duration position) {
+    final video = currentVideo.value;
+    final duration = ControlsController.to.videoDuration.value;
+    final skipOutroSeconds = SettingsController.to.settings.skipOutroSeconds;
+    if (video == null ||
+        isVideoCompleted.value ||
+        !shouldSkipOutro(
+          position: position,
+          duration: duration,
+          skipSeconds: skipOutroSeconds,
+        )) {
+      return;
+    }
+
+    unawaited(_handlePlaybackCompleted());
   }
 
   Future<void> handleCommandLineArgs(List<String> args) async {

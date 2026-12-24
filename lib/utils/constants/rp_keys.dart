@@ -36,6 +36,14 @@ class RpKeysConstants {
   /// playlist end behavior
   static const String playlistEndBehaviorKey = "playlistEndBehaviorKey";
 
+  /// playback behavior
+  static const String playbackRepeatModeKey = "playbackRepeatModeKey";
+  static const String shufflePlaybackKey = "shufflePlaybackKey";
+  static const String skipIntroSecondsKey = "skipIntroSecondsKey";
+  static const String skipOutroSecondsKey = "skipOutroSecondsKey";
+  static const String hideMouseCursorDuringPlaybackKey =
+      "hideMouseCursorDuringPlaybackKey";
+
   /// seek settings
   static const String seekSettingsKey = "seekSettingsKey";
   static const String seekModeKey = "seekModeKey";

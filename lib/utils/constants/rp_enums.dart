@@ -18,14 +18,17 @@ enum PlaylistLoadBehavior {
   appendToExisting,
 }
 
-enum ActionContext {
-  player,
-  playlist
-}
+enum ActionContext { player, playlist }
 
 enum PlaylistEndBehavior {
   showHomeScreen,
   shutdown,
+}
+
+enum PlaybackRepeatMode {
+  off,
+  playlist,
+  currentItem,
 }
 
 enum OpenFileFilter {

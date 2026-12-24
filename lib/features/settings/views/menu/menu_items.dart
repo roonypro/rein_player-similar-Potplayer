@@ -22,6 +22,7 @@ import 'package:rein_player/features/settings/views/menu/menu_item.dart';
 import 'package:rein_player/features/settings/views/keyboard_bindings_modal.dart';
 import 'package:rein_player/features/settings/views/about_dialog.dart';
 import 'package:rein_player/features/settings/views/subtitle_settings_modal.dart';
+import 'package:rein_player/features/settings/views/playback_settings_modal.dart';
 import 'package:rein_player/features/settings/views/seek_settings_modal.dart';
 import 'package:rein_player/features/settings/views/control_panel_modal.dart';
 import 'package:rein_player/features/settings/views/playback_system_info_dialog.dart';
@@ -45,6 +46,7 @@ List<RpMenuItem> get defaultMenuData {
   final currentLanguage = SettingsController.to.settings.language;
   final defaultOpenAction = SettingsController.to.settings.defaultOpenAction;
   final openFileFilter = SettingsController.to.settings.openFileFilter;
+  final playbackRepeatMode = SettingsController.to.settings.playbackRepeatMode;
 
   return [
     RpMenuItem(
@@ -472,6 +474,41 @@ List<RpMenuItem> get defaultMenuData {
           onTap: () {
             AlbumContentController.to.shufflePlaylistContent();
           },
+        ),
+        RpMenuItem(
+          icon: SettingsController.to.settings.shufflePlayback
+              ? Icons.check
+              : Icons.shuffle,
+          text: LocaleKeys.playbackShuffleMode.tr,
+          onTap: () => SettingsController.to.updateShufflePlayback(
+            !SettingsController.to.settings.shufflePlayback,
+          ),
+        ),
+        RpMenuItem(
+          icon: Icons.repeat,
+          text: LocaleKeys.playbackRepeatMode.tr,
+          subMenuItems: [
+            _playbackRepeatModeItem(
+              PlaybackRepeatMode.off,
+              LocaleKeys.playbackRepeatOff.tr,
+              playbackRepeatMode,
+            ),
+            _playbackRepeatModeItem(
+              PlaybackRepeatMode.playlist,
+              LocaleKeys.playbackRepeatPlaylist.tr,
+              playbackRepeatMode,
+            ),
+            _playbackRepeatModeItem(
+              PlaybackRepeatMode.currentItem,
+              LocaleKeys.playbackRepeatCurrentItem.tr,
+              playbackRepeatMode,
+            ),
+          ],
+        ),
+        RpMenuItem(
+          icon: Icons.settings,
+          text: LocaleKeys.playbackSettingsTitle.tr,
+          onTap: () => Get.dialog(const PlaybackSettingsModal()),
         ),
       ],
     ),
@@ -1013,6 +1050,18 @@ String _playbackBackendName(PlaybackBackendKind backend) {
     case PlaybackBackendKind.vlc:
       return 'VLC';
   }
+}
+
+RpMenuItem _playbackRepeatModeItem(
+  PlaybackRepeatMode mode,
+  String text,
+  PlaybackRepeatMode currentMode,
+) {
+  return RpMenuItem(
+    icon: mode == currentMode ? Icons.check : null,
+    text: text,
+    onTap: () => SettingsController.to.updatePlaybackRepeatMode(mode),
+  );
 }
 
 List<RpMenuItem> _buildAudioTrackMenu(
