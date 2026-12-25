@@ -88,8 +88,11 @@ These are screenshot selections, not asserted Rein Player defaults.
   add/edit/delete-style controls and a storage-location field.
 - The screenshots show zero seconds in the intro/ending actions; other numeric
   field defaults and chapter-title values are not specified.
-- No equivalent skip-intro/outro controller or persistent interval settings
-  were found in the Linux code.
+- Linux implements bounded time-based intro/outro settings and previous/next
+  chapter actions. mpv uses its native chapter command, GStreamer uses chapter
+  boundaries from TOC messages, and VLC uses LibVLC chapter APIs. Chapter-title
+  matching and chapter-list browsing are not implemented; availability depends
+  on the media's chapter metadata and backend support.
 
 ## Pages 16–56: Album and Playlist menu/editor (overlap)
 
@@ -162,6 +165,10 @@ playlist-end choices (show home screen or shut down).
 - Screenshot values are not confirmed application defaults. Combining files
   without interruption depends on codec/container/backend behavior; parity
   cannot be promised across mpv, GStreamer, and VLC.
+- Rein Player offers an opt-in GStreamer best-effort transition by setting the
+  next URI on the existing playbin pipeline's `about-to-finish` signal. mpv, VLC,
+  and unsupported GStreamer sources retain normal transitions; no backend is
+  switched implicitly, and gapless output is not guaranteed for every format.
 
 ## Pages 66–73: Playback Settings
 
@@ -186,18 +193,18 @@ navigation behavior and add only portable options with clear semantics.
 
 ## Linux implementation notes
 
-- Implementable with the current architecture: repeat-current/repeat-playlist
-  policy in the centralized completion handler; playback speed through
-  existing backend rate APIs; skip-by-time if persisted interval semantics are
-  agreed and validated per backend.
+- Implemented with the current architecture: repeat-current/repeat-playlist,
+  backend-native previous/next chapter actions, bounded time-based intro/outro
+  skips, and best-effort same-pipeline GStreamer transitions. Playback speed
+  remains available through existing backend rate APIs.
 - Existing behavior to preserve: basic play/pause, previous/next playlist
   item, speed stepping, seek intervals, saved playback positions, bookmarks,
   A-B segments, and playlist-end behavior.
 - Shuffle currently randomizes playlist order; it is not a persistent random
   next-item playback mode. Changing that would alter semantics and needs an
   explicit implementation stage.
-- Seamless preload/combine and detailed audio time-stretch choices need
-  backend capability checks; do not expose unsupported modes as working.
+- Seamless preload/combine outside GStreamer and detailed audio time-stretch
+  choices remain unsupported; use ordinary backend transitions as fallback.
 - Registry/INI storage, Windows shell dialogs, Recycle Bin and process
   priority are Windows-specific. Linux alternatives should use existing app
   storage and Linux desktop APIs only where there is a meaningful equivalent.

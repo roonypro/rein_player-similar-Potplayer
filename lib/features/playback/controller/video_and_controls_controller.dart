@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
+import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/developer/controller/developer_log_controller.dart';
 import 'package:rein_player/features/playback/controller/ab_loop_controller.dart';
@@ -28,6 +29,7 @@ import 'package:rein_player/utils/device/rp_device_utils.dart';
 import 'package:rein_player/utils/extensions/media_extensions.dart';
 import 'package:rein_player/utils/helpers/media_helper.dart';
 import 'package:rein_player/utils/local_storage/rp_local_storage.dart';
+import 'package:rein_player/utils/localization/locale_keys.dart';
 
 import '../../../core/video_player.dart';
 import '../../../utils/constants/rp_sizes.dart';
@@ -52,11 +54,16 @@ class VideoAndControlController extends GetxController {
   RxDouble reloadPlayerView = 0.0.obs;
 
   Timer? _positionSaveTimer;
+  StreamSubscription<int>? _transitionSubscription;
   final PlaybackShuffleQueue _shuffleQueue = PlaybackShuffleQueue();
+  PlaylistItem? _preparedSeamlessNextItem;
+  bool _hasPreparedNextSelection = false;
+  int _lastNativeTransitionCount = 0;
 
   @override
   void dispose() async {
     await _stopPositionSaver();
+    await _transitionSubscription?.cancel();
     super.dispose();
     await videoPlayerController.player.dispose();
     videoPlayerController.player.dispose();
@@ -132,6 +139,8 @@ class VideoAndControlController extends GetxController {
     await ControlsController.to.releaseDiscImageForPlayback(media.location);
     // Save position of previous video before switching
     if (saveCurrentPosition) await _saveCurrentPosition();
+    _preparedSeamlessNextItem = null;
+    _hasPreparedNextSelection = false;
 
     // if (currentVideo.value?.location == media.location) return;
     currentVideoUrl.value = media.location;
@@ -230,6 +239,8 @@ class VideoAndControlController extends GetxController {
       }
     }
 
+    await _prepareSeamlessNext();
+
     // Start saving position periodically
     _startPositionSaver();
   }
@@ -238,6 +249,9 @@ class VideoAndControlController extends GetxController {
     final playbackBackend = SettingsController.to.settings.playbackBackend;
     if (playbackBackend != PlaybackBackendKind.mpv) {
       final nativeController = NativePlaybackBackendController.to;
+      _lastNativeTransitionCount = nativeController.transitionCount.value;
+      _transitionSubscription ??=
+          nativeController.transitionCount.listen(_handleNativeTransition);
       nativeController.isPlaying.listen((playing) {
         isVideoPlaying.value = playing;
       });
@@ -282,6 +296,120 @@ class VideoAndControlController extends GetxController {
     });
   }
 
+  Future<void> skipChapter({required bool forward}) async {
+    if (currentVideo.value == null) return;
+    final backend = SettingsController.to.settings.playbackBackend;
+    if (backend == PlaybackBackendKind.mpv) {
+      final platform = player.platform;
+      if (platform is! NativePlayer) {
+        throw UnsupportedError('Chapter navigation is unavailable.');
+      }
+      final chapterCount =
+          int.tryParse(await platform.getProperty('chapter-list/count'));
+      final currentChapter =
+          int.tryParse(await platform.getProperty('chapter'));
+      if (chapterCount == null ||
+          chapterCount < 2 ||
+          currentChapter == null ||
+          (forward && currentChapter >= chapterCount - 1) ||
+          (!forward && currentChapter <= 0)) {
+        RpSnackbar.error(message: LocaleKeys.playbackChapterUnavailable.tr);
+        return;
+      }
+      await platform.command(['add', 'chapter', forward ? '1' : '-1']);
+      return;
+    }
+
+    final skipped =
+        await NativePlaybackBackendController.to.skipChapter(forward: forward);
+    if (!skipped) {
+      RpSnackbar.error(message: LocaleKeys.playbackChapterUnavailable.tr);
+    }
+  }
+
+  Future<void> refreshSeamlessQueue() => _prepareSeamlessNext();
+
+  Future<void> _prepareSeamlessNext() async {
+    final settings = SettingsController.to.settings;
+    final nativeController = NativePlaybackBackendController.to;
+    if (settings.playbackBackend != PlaybackBackendKind.gstreamer ||
+        !nativeController.hasOpenedMedia) {
+      _preparedSeamlessNextItem = null;
+      _hasPreparedNextSelection = false;
+      return;
+    }
+    if (!settings.seamlessPlayback) {
+      await nativeController.setNextMedia(null);
+      return;
+    }
+
+    final currentIndex =
+        AlbumContentController.to.getIndexOfCurrentItemInPlaylist();
+    if (currentIndex < 0) {
+      _preparedSeamlessNextItem = null;
+      _hasPreparedNextSelection = false;
+      await nativeController.setNextMedia(null);
+      return;
+    }
+
+    final nextIndex = _chooseNextPlaylistIndex(currentIndex);
+    final nextItem = nextIndex == null
+        ? null
+        : AlbumContentController.to.currentContent[nextIndex];
+    _preparedSeamlessNextItem = nextItem;
+    _hasPreparedNextSelection = true;
+    final nextMedia = nextItem?.toVideoOrAudioItem();
+    final location = nextMedia?.playbackLocation ?? nextMedia?.location;
+    await nativeController.setNextMedia(location);
+  }
+
+  int? _chooseNextPlaylistIndex(int currentIndex) {
+    final settings = SettingsController.to.settings;
+    final playlist = AlbumContentController.to;
+    return settings.shufflePlayback
+        ? _shuffleQueue.nextIndex(
+            itemLocations:
+                playlist.currentContent.map((item) => item.location).toList(),
+            currentIndex: currentIndex,
+            repeatPlaylist:
+                settings.playbackRepeatMode == PlaybackRepeatMode.playlist,
+          )
+        : nextPlaybackIndex(
+            repeatMode: settings.playbackRepeatMode,
+            currentIndex: currentIndex,
+            itemCount: playlist.currentContent.length,
+          );
+  }
+
+  void _handleNativeTransition(int count) {
+    if (count <= _lastNativeTransitionCount) return;
+    _lastNativeTransitionCount = count;
+    final nextItem = _preparedSeamlessNextItem;
+    if (nextItem != null) unawaited(_adoptSeamlessNextItem(nextItem));
+  }
+
+  Future<void> _adoptSeamlessNextItem(PlaylistItem nextItem) async {
+    final previousVideo = currentVideo.value;
+    if (previousVideo != null) {
+      final positions =
+          storage.readData<Map>(RpKeysConstants.videoPositionsKey) ?? {};
+      positions.remove(previousVideo.location);
+      await storage.saveData(RpKeysConstants.videoPositionsKey, positions);
+    }
+
+    _preparedSeamlessNextItem = null;
+    _hasPreparedNextSelection = false;
+    final media = nextItem.toVideoOrAudioItem();
+    currentVideoUrl.value = media.location;
+    currentVideo.value = media;
+    ControlsController.to.resetVideoProgress();
+    BookmarkController.to.loadBookmarksForVideo(media.location);
+    await ABLoopController.to.autoLoadPBFForVideo(media.location);
+    AlbumController.to.updateAlbumCurrentItemToPlay(nextItem.location);
+    await AlbumController.to.dumpAllAlbumsToStorage();
+    await _prepareSeamlessNext();
+  }
+
   Future<void> _handlePlaybackCompleted() async {
     if (isVideoCompleted.value) return;
     isVideoCompleted.value = true;
@@ -301,21 +429,26 @@ class VideoAndControlController extends GetxController {
     } else {
       final playlist = AlbumContentController.to;
       final currentVideoIndex = playlist.getIndexOfCurrentItemInPlaylist();
-      final nextIndex = settings.shufflePlayback
-          ? _shuffleQueue.nextIndex(
-              itemLocations:
-                  playlist.currentContent.map((item) => item.location).toList(),
-              currentIndex: currentVideoIndex,
-              repeatPlaylist: repeatMode == PlaybackRepeatMode.playlist,
-            )
-          : nextPlaybackIndex(
-              repeatMode: repeatMode,
-              currentIndex: currentVideoIndex,
-              itemCount: playlist.currentContent.length,
-            );
+      final preparedItem = _preparedSeamlessNextItem;
+      final hadPreparedSelection = _hasPreparedNextSelection;
+      _preparedSeamlessNextItem = null;
+      _hasPreparedNextSelection = false;
+      var nextIndex = hadPreparedSelection
+          ? preparedItem == null
+              ? null
+              : playlist.currentContent.indexOf(preparedItem)
+          : _chooseNextPlaylistIndex(currentVideoIndex);
+      if (hadPreparedSelection &&
+          preparedItem != null &&
+          (nextIndex == null || nextIndex < 0)) {
+        nextIndex = _chooseNextPlaylistIndex(currentVideoIndex);
+      }
 
-      if (nextIndex != null) {
-        final nextItem = playlist.currentContent[nextIndex];
+      if (nextIndex != null && nextIndex >= 0) {
+        final nextItem = preparedItem != null &&
+                preparedItem == playlist.currentContent[nextIndex]
+            ? preparedItem
+            : playlist.currentContent[nextIndex];
         await loadVideoFromUrl(
           nextItem.toVideoOrAudioItem(),
           saveCurrentPosition: false,

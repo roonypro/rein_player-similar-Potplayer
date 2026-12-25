@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
+import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
@@ -19,6 +20,7 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
   late final TextEditingController _skipOutroController;
   late PlaybackRepeatMode _repeatMode;
   late bool _hideMouseCursor;
+  late bool _seamlessPlayback;
 
   @override
   void initState() {
@@ -30,6 +32,7 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
         TextEditingController(text: settings.skipOutroSeconds.toString());
     _repeatMode = settings.playbackRepeatMode;
     _hideMouseCursor = settings.hideMouseCursorDuringPlayback;
+    _seamlessPlayback = settings.seamlessPlayback;
   }
 
   @override
@@ -47,7 +50,11 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
       skipIntroSeconds: int.parse(_skipIntroController.text.trim()),
       skipOutroSeconds: int.parse(_skipOutroController.text.trim()),
       hideMouseCursorDuringPlayback: _hideMouseCursor,
+      seamlessPlayback: _seamlessPlayback,
     );
+    if (Get.isRegistered<VideoAndControlController>()) {
+      await VideoAndControlController.to.refreshSeamlessQueue();
+    }
     RpSnackbar.success(message: LocaleKeys.playbackSettingsSaved.tr);
     if (mounted) Navigator.pop(context);
   }
@@ -129,6 +136,20 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
                   value: _hideMouseCursor,
                   onChanged: (value) =>
                       setState(() => _hideMouseCursor = value),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    LocaleKeys.playbackSeamless.tr,
+                    style: const TextStyle(color: RpColors.white),
+                  ),
+                  subtitle: Text(
+                    LocaleKeys.playbackSeamlessHelp.tr,
+                    style: const TextStyle(color: RpColors.white_300),
+                  ),
+                  value: _seamlessPlayback,
+                  onChanged: (value) =>
+                      setState(() => _seamlessPlayback = value),
                 ),
                 Text(
                   LocaleKeys.playbackSkipHelp.tr,

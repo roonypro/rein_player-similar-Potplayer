@@ -11,6 +11,7 @@ void main() {
     expect(settings.skipIntroSeconds, 0);
     expect(settings.skipOutroSeconds, 0);
     expect(settings.hideMouseCursorDuringPlayback, isFalse);
+    expect(settings.seamlessPlayback, isFalse);
   });
 
   test('playback preferences survive settings serialization', () {
@@ -20,6 +21,7 @@ void main() {
       skipIntroSeconds: 12,
       skipOutroSeconds: 30,
       hideMouseCursorDuringPlayback: true,
+      seamlessPlayback: true,
     );
 
     final restored = Settings.fromJson(settings.toJson());
@@ -29,6 +31,7 @@ void main() {
     expect(restored.skipIntroSeconds, 12);
     expect(restored.skipOutroSeconds, 30);
     expect(restored.hideMouseCursorDuringPlayback, isTrue);
+    expect(restored.seamlessPlayback, isTrue);
   });
 
   test('invalid saved repeat and skip values fall back safely', () {

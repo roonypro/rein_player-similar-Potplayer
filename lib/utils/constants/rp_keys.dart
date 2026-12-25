@@ -43,6 +43,7 @@ class RpKeysConstants {
   static const String skipOutroSecondsKey = "skipOutroSecondsKey";
   static const String hideMouseCursorDuringPlaybackKey =
       "hideMouseCursorDuringPlaybackKey";
+  static const String seamlessPlaybackKey = "seamlessPlaybackKey";
 
   /// seek settings
   static const String seekSettingsKey = "seekSettingsKey";

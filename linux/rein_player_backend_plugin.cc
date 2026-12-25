@@ -45,6 +45,12 @@ struct Plugin {
   GstElement* video_balance = nullptr;
   std::string source_device;
   guint bus_watch_id = 0;
+  gulong about_to_finish_handler = 0;
+  std::mutex transition_mutex;
+  std::string pending_next_uri;
+  bool transition_armed = false;
+  uint64_t transition_count = 0;
+  std::vector<gint64> chapter_starts;
   libvlc_instance_t* vlc_instance = nullptr;
   libvlc_media_player_t* vlc_player = nullptr;
   std::mutex vlc_frame_mutex;
@@ -428,6 +434,16 @@ void destroy_gstreamer_pipeline(Plugin* plugin) {
   if (plugin->pipeline == nullptr) {
     return;
   }
+  if (plugin->about_to_finish_handler != 0) {
+    g_signal_handler_disconnect(plugin->pipeline,
+                                plugin->about_to_finish_handler);
+    plugin->about_to_finish_handler = 0;
+  }
+  {
+    std::lock_guard<std::mutex> lock(plugin->transition_mutex);
+    plugin->pending_next_uri.clear();
+    plugin->transition_armed = false;
+  }
   gst_element_set_state(plugin->pipeline, GST_STATE_NULL);
   if (plugin->bus_watch_id != 0) {
     g_source_remove(plugin->bus_watch_id);
@@ -439,6 +455,94 @@ void destroy_gstreamer_pipeline(Plugin* plugin) {
     gst_object_unref(plugin->video_balance);
     plugin->video_balance = nullptr;
   }
+}
+
+void on_gstreamer_about_to_finish(GstElement* playbin, gpointer user_data) {
+  auto* plugin = static_cast<Plugin*>(user_data);
+  std::lock_guard<std::mutex> lock(plugin->transition_mutex);
+  if (plugin->pending_next_uri.empty()) {
+    return;
+  }
+  g_object_set(playbin, "uri", plugin->pending_next_uri.c_str(), nullptr);
+  plugin->transition_armed = true;
+}
+
+void append_chapter_starts(const GList* entries,
+                           std::vector<gint64>* chapter_starts) {
+  for (const GList* entry_node = entries; entry_node != nullptr;
+       entry_node = entry_node->next) {
+    auto* entry = static_cast<GstTocEntry*>(entry_node->data);
+    if (gst_toc_entry_get_entry_type(entry) == GST_TOC_ENTRY_TYPE_CHAPTER) {
+      gint64 start = -1;
+      gint64 stop = -1;
+      if (gst_toc_entry_get_start_stop_times(entry, &start, &stop) &&
+          start >= 0) {
+        chapter_starts->push_back(start);
+      }
+    }
+    append_chapter_starts(gst_toc_entry_get_sub_entries(entry),
+                          chapter_starts);
+  }
+}
+
+bool skip_gstreamer_chapter(Plugin* plugin, bool forward) {
+  if (plugin->pipeline == nullptr) {
+    return false;
+  }
+  if (plugin->chapter_starts.size() < 2) {
+    return false;
+  }
+
+  gint64 position = 0;
+  if (!gst_element_query_position(plugin->pipeline, GST_FORMAT_TIME,
+                                 &position)) {
+    return false;
+  }
+  const gint64 tolerance = GST_SECOND / 2;
+  gint64 target = -1;
+  if (forward) {
+    for (const auto start : plugin->chapter_starts) {
+      if (start > position + tolerance) {
+        target = start;
+        break;
+      }
+    }
+  } else {
+    for (auto chapter = plugin->chapter_starts.rbegin();
+         chapter != plugin->chapter_starts.rend(); ++chapter) {
+      if (*chapter < position - tolerance) {
+        target = *chapter;
+        break;
+      }
+    }
+  }
+  return target >= 0 &&
+         gst_element_seek_simple(
+             plugin->pipeline, GST_FORMAT_TIME,
+             static_cast<GstSeekFlags>(GST_SEEK_FLAG_FLUSH |
+                                       GST_SEEK_FLAG_ACCURATE),
+             target);
+}
+
+bool skip_vlc_chapter(Plugin* plugin, bool forward) {
+  if (plugin->vlc_player == nullptr) {
+    return false;
+  }
+  const int chapter_count =
+      libvlc_media_player_get_chapter_count(plugin->vlc_player);
+  const int current_chapter =
+      libvlc_media_player_get_chapter(plugin->vlc_player);
+  if (chapter_count < 2 || current_chapter < 0) {
+    return false;
+  }
+  if (forward) {
+    if (current_chapter + 1 >= chapter_count) return false;
+    libvlc_media_player_next_chapter(plugin->vlc_player);
+  } else {
+    if (current_chapter <= 0) return false;
+    libvlc_media_player_previous_chapter(plugin->vlc_player);
+  }
+  return true;
 }
 
 void apply_gstreamer_video_properties(Plugin* plugin) {
@@ -500,6 +604,29 @@ gboolean on_gstreamer_bus_message(GstBus* bus,
   static_cast<void>(bus);
   auto* plugin = static_cast<Plugin*>(user_data);
   switch (GST_MESSAGE_TYPE(message)) {
+    case GST_MESSAGE_STREAM_START: {
+      std::lock_guard<std::mutex> lock(plugin->transition_mutex);
+      if (plugin->transition_armed) {
+        plugin->transition_armed = false;
+        plugin->pending_next_uri.clear();
+        ++plugin->transition_count;
+      }
+      break;
+    }
+    case GST_MESSAGE_TOC:
+      {
+        GstToc* toc = nullptr;
+        gst_message_parse_toc(message, &toc, nullptr);
+        if (toc != nullptr) {
+          plugin->chapter_starts.clear();
+          append_chapter_starts(gst_toc_get_entries(toc),
+                                &plugin->chapter_starts);
+          std::sort(plugin->chapter_starts.begin(),
+                    plugin->chapter_starts.end());
+          gst_toc_unref(toc);
+        }
+      }
+      break;
     case GST_MESSAGE_EOS:
       plugin->completed = true;
       break;
@@ -598,6 +725,9 @@ gboolean initialize_gstreamer(Plugin* plugin, std::string* error) {
   g_object_set(pipeline, "video-filter", video_balance, nullptr);
   g_signal_connect(pipeline, "source-setup",
                    G_CALLBACK(on_gstreamer_source_setup), plugin);
+  plugin->about_to_finish_handler =
+      g_signal_connect(pipeline, "about-to-finish",
+                       G_CALLBACK(on_gstreamer_about_to_finish), plugin);
   gst_object_unref(sink);
 
   GstBus* bus = gst_element_get_bus(pipeline);
@@ -644,6 +774,7 @@ GstStateChangeReturn open_gstreamer_media(Plugin* plugin,
   }
   plugin->completed = false;
   plugin->error.clear();
+  plugin->chapter_starts.clear();
   g_object_set(plugin->pipeline, "uri", uri, nullptr);
   g_free(uri);
   const auto result =
@@ -835,6 +966,9 @@ FlValue* get_player_state(Plugin* plugin) {
                            fl_value_new_float(duration));
   fl_value_set_string_take(result, "completed",
                            fl_value_new_bool(plugin->completed));
+  fl_value_set_string_take(
+      result, "transitionCount",
+      fl_value_new_int(static_cast<int64_t>(plugin->transition_count)));
   return result;
 }
 
@@ -1253,6 +1387,45 @@ void on_method_call(FlMethodChannel* channel,
     } else {
       respond(call, fl_value_new_bool(true));
     }
+    return;
+  }
+  if (g_strcmp0(method, "setNextMedia") == 0) {
+    const gchar* location = get_string_argument(arguments, "location");
+    std::string error;
+    gchar* uri = nullptr;
+    if (location == nullptr || *location == '\0') {
+      std::lock_guard<std::mutex> lock(plugin->transition_mutex);
+      plugin->pending_next_uri.clear();
+      respond(call, fl_value_new_bool(true));
+    } else if (plugin->backend != Backend::kGStreamer) {
+      respond(call, fl_value_new_bool(false));
+    } else if (!parse_media_uri(location, &uri, &error)) {
+      respond_error(call, "invalid_media", error);
+    } else {
+      std::lock_guard<std::mutex> lock(plugin->transition_mutex);
+      plugin->pending_next_uri = uri;
+      plugin->transition_armed = false;
+      g_free(uri);
+      respond(call, fl_value_new_bool(true));
+    }
+    return;
+  }
+  if (g_strcmp0(method, "skipChapter") == 0) {
+    const gchar* direction = get_string_argument(arguments, "direction");
+    if (g_strcmp0(direction, "next") != 0 &&
+        g_strcmp0(direction, "previous") != 0) {
+      respond_error(call, "invalid_argument",
+                    "Chapter direction must be next or previous.");
+      return;
+    }
+    const bool forward = g_strcmp0(direction, "next") == 0;
+    const bool success =
+        plugin->backend == Backend::kGStreamer
+            ? skip_gstreamer_chapter(plugin, forward)
+            : plugin->backend == Backend::kVlc
+                  ? skip_vlc_chapter(plugin, forward)
+                  : false;
+    respond(call, fl_value_new_bool(success));
     return;
   }
   if (g_strcmp0(method, "setBackend") == 0) {

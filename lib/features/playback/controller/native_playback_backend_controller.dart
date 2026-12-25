@@ -19,6 +19,7 @@ class NativePlaybackBackendController extends GetxController {
   final duration = Rx<Duration?>(null);
   final textureId = RxnInt();
   final lastError = ''.obs;
+  final transitionCount = 0.obs;
 
   PlaybackBackendKind? _backend;
   bool hasOpenedMedia = false;
@@ -95,6 +96,26 @@ class NativePlaybackBackendController extends GetxController {
       lastError.value = error.toString();
       rethrow;
     }
+  }
+
+  Future<bool> setNextMedia(String? location) async {
+    if (_backend != PlaybackBackendKind.gstreamer || !hasOpenedMedia) {
+      return false;
+    }
+    final result = await _channel.invokeMethod<bool>('setNextMedia', {
+      'location': location ?? '',
+    });
+    return result ?? false;
+  }
+
+  Future<bool> skipChapter({required bool forward}) async {
+    if (_backend == null || _backend == PlaybackBackendKind.mpv) {
+      return false;
+    }
+    final result = await _channel.invokeMethod<bool>('skipChapter', {
+      'direction': forward ? 'next' : 'previous',
+    });
+    return result ?? false;
   }
 
   Future<void> setDvbChannelsFile(String filePath) async {
@@ -193,6 +214,10 @@ class NativePlaybackBackendController extends GetxController {
       completed.value = state['completed'] == true;
       position.value = _durationFromSeconds(state['position']);
       duration.value = _durationFromSeconds(state['duration']);
+      final count = state['transitionCount'];
+      if (count is int && count > transitionCount.value) {
+        transitionCount.value = count;
+      }
       final error = state['error'];
       if (error is String && error.isNotEmpty) {
         lastError.value = error;

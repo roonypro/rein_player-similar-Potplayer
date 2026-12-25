@@ -282,6 +282,13 @@ class IdTranslations {
       LocaleKeys.playbackSkipIntroSeconds: 'Lewati intro (0–3600 detik)',
       LocaleKeys.playbackSkipOutroSeconds: 'Lewati outro (0–3600 detik)',
       LocaleKeys.playbackHideMouseCursor: 'Sembunyikan kursor saat memutar',
+      LocaleKeys.playbackSeamless: 'Pemutaran tanpa jeda (GStreamer)',
+      LocaleKeys.playbackSeamlessHelp:
+          'Upaya terbaik di GStreamer jika item selanjutnya tersedia; backend lain memakai transisi normal.',
+      LocaleKeys.playbackNextChapter: 'Bab Berikutnya',
+      LocaleKeys.playbackPreviousChapter: 'Bab Sebelumnya',
+      LocaleKeys.playbackChapterUnavailable:
+          'Navigasi bab tidak tersedia untuk media ini.',
       LocaleKeys.playbackSkipHelp:
           'Skip intro berlaku saat memulai item baru, kecuali posisi tersimpan dipulihkan. Skip outro melanjutkan pemutaran sesuai mode ulang. Isi 0 untuk menonaktifkan.',
       LocaleKeys.playbackSecondsValidation:

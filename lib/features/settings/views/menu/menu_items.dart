@@ -469,6 +469,16 @@ List<RpMenuItem> get defaultMenuData {
           onTap: ControlsController.to.goNextItemInPlaylist,
         ),
         RpMenuItem(
+          icon: Icons.skip_previous,
+          text: LocaleKeys.playbackPreviousChapter.tr,
+          onTap: () => VideoAndControlController.to.skipChapter(forward: false),
+        ),
+        RpMenuItem(
+          icon: Icons.skip_next,
+          text: LocaleKeys.playbackNextChapter.tr,
+          onTap: () => VideoAndControlController.to.skipChapter(forward: true),
+        ),
+        RpMenuItem(
           icon: Icons.shuffle,
           text: LocaleKeys.menuShufflePlaylist.tr,
           onTap: () {

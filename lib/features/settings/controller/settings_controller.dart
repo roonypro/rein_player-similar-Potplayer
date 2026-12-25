@@ -75,6 +75,7 @@ class SettingsController extends GetxController {
     required int skipIntroSeconds,
     required int skipOutroSeconds,
     required bool hideMouseCursorDuringPlayback,
+    required bool seamlessPlayback,
   }) async {
     if (skipIntroSeconds < 0 || skipIntroSeconds > 3600) {
       throw RangeError.range(skipIntroSeconds, 0, 3600, 'skipIntroSeconds');
@@ -87,6 +88,7 @@ class SettingsController extends GetxController {
     settings.skipIntroSeconds = skipIntroSeconds;
     settings.skipOutroSeconds = skipOutroSeconds;
     settings.hideMouseCursorDuringPlayback = hideMouseCursorDuringPlayback;
+    settings.seamlessPlayback = seamlessPlayback;
     this.hideMouseCursorDuringPlayback.value = hideMouseCursorDuringPlayback;
     await _saveSettings();
   }

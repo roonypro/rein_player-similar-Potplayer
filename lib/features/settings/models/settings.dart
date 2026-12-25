@@ -14,6 +14,7 @@ class Settings {
   int skipIntroSeconds;
   int skipOutroSeconds;
   bool hideMouseCursorDuringPlayback;
+  bool seamlessPlayback;
   PlaybackBackendKind playbackBackend;
   double videoBrightness;
   double videoContrast;
@@ -51,6 +52,7 @@ class Settings {
     this.skipIntroSeconds = 0,
     this.skipOutroSeconds = 0,
     this.hideMouseCursorDuringPlayback = false,
+    this.seamlessPlayback = false,
     this.playbackBackend = PlaybackBackendKind.mpv,
     this.videoBrightness = 0,
     this.videoContrast = 0,
@@ -124,6 +126,8 @@ class Settings {
       hideMouseCursorDuringPlayback:
           json[RpKeysConstants.hideMouseCursorDuringPlaybackKey] as bool? ??
               false,
+      seamlessPlayback:
+          json[RpKeysConstants.seamlessPlaybackKey] as bool? ?? false,
       playbackBackend: savedPlaybackBackend,
       videoBrightness:
           (json[RpKeysConstants.videoBrightnessKey] as num?)?.toDouble() ?? 0,
@@ -202,6 +206,7 @@ class Settings {
       RpKeysConstants.skipOutroSecondsKey: skipOutroSeconds,
       RpKeysConstants.hideMouseCursorDuringPlaybackKey:
           hideMouseCursorDuringPlayback,
+      RpKeysConstants.seamlessPlaybackKey: seamlessPlayback,
       RpKeysConstants.playbackBackendKey: playbackBackend.name,
       RpKeysConstants.videoBrightnessKey: videoBrightness,
       RpKeysConstants.videoContrastKey: videoContrast,

@@ -236,6 +236,11 @@ class LocaleKeys {
   static const playbackSkipIntroSeconds = 'playback.skipIntroSeconds';
   static const playbackSkipOutroSeconds = 'playback.skipOutroSeconds';
   static const playbackHideMouseCursor = 'playback.hideMouseCursor';
+  static const playbackSeamless = 'playback.seamless';
+  static const playbackSeamlessHelp = 'playback.seamlessHelp';
+  static const playbackNextChapter = 'playback.nextChapter';
+  static const playbackPreviousChapter = 'playback.previousChapter';
+  static const playbackChapterUnavailable = 'playback.chapterUnavailable';
   static const playbackSkipHelp = 'playback.skipHelp';
   static const playbackSecondsValidation = 'playback.secondsValidation';
   static const playbackSettingsSaved = 'playback.settingsSaved';

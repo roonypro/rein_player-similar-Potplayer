@@ -267,6 +267,13 @@ class EnTranslations {
     LocaleKeys.playbackSkipIntroSeconds: 'Skip intro (0–3600 seconds)',
     LocaleKeys.playbackSkipOutroSeconds: 'Skip outro (0–3600 seconds)',
     LocaleKeys.playbackHideMouseCursor: 'Hide mouse cursor while playing',
+    LocaleKeys.playbackSeamless: 'Seamless playback (GStreamer)',
+    LocaleKeys.playbackSeamlessHelp:
+        'Best effort on GStreamer when the next item is available; other backends use normal transitions.',
+    LocaleKeys.playbackNextChapter: 'Next Chapter',
+    LocaleKeys.playbackPreviousChapter: 'Previous Chapter',
+    LocaleKeys.playbackChapterUnavailable:
+        'Chapter navigation is not available for this media.',
     LocaleKeys.playbackSkipHelp:
         'A non-zero intro skip applies when starting a new item, unless a saved position is restored. Outro skip advances using the selected repeat mode. Set either value to 0 to disable it.',
     LocaleKeys.playbackSecondsValidation:
